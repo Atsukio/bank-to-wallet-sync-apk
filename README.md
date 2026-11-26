@@ -44,7 +44,7 @@ Kotlin with Android Views and Material Components (Material 3), no other runtime
 .\gradlew.bat testDebugUnitTest assembleDebug
 ```
 
-The debug APK lands in `app/build/outputs/apk/debug/`. Debug builds can open straight into demo mode. `tools/screenshots.ps1` and `tools/demo-gif.ps1` retake the Play screenshots and the GIF above on an emulator. [AGENTS.md](AGENTS.md) describes the code in more detail.
+The debug APK lands in `app/build/outputs/apk/debug/`. Debug builds can open straight into demo mode. `tools/screenshots.ps1` and `tools/demo-gif.ps1` retake the Play screenshots and the GIF above on an emulator. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/BEHAVIOUR.md](docs/BEHAVIOUR.md) describe the code in more detail.
 
 ## License
 [MIT](LICENSE). Not affiliated with or endorsed by BudgetBakers or any bank. "Wallet" and the bank and app names are trademarks of their respective owners.
