@@ -170,6 +170,9 @@ class Store private constructor(context: Context, name: String?) : SQLiteOpenHel
 
     fun pending(limit: Int): List<Rec> = query("status=$PENDING", "id", limit)
 
+    /** Held for approval with no category yet: another look once Wallet's rules and history are fresh. */
+    fun reviewWithoutCategory(): List<Rec> = query("status=$REVIEW AND categoryId IS NULL AND amount IS NOT NULL AND pairId IS NULL AND transferTo IS NULL", "id", 50)
+
     fun recent(limit: Int): List<Rec> = query(null, "id DESC", limit)
 
     fun get(id: Long): Rec? = query("id=$id", "id", 1).firstOrNull()

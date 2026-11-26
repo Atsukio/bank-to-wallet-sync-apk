@@ -54,7 +54,9 @@ object WalletCache {
         var d = get(context)
         return try {
             if (force || now - d.rulesAt > RULES_MAX_AGE) {
-                d = d.copy(rules = WalletApi.recordRules(token), categories = WalletApi.categories(token), rulesAt = now)
+                // One at a time, so rules that arrived aren't lost when the categories call fails.
+                d = d.copy(rules = WalletApi.recordRules(token))
+                d = d.copy(categories = WalletApi.categories(token), rulesAt = now)
             }
             if (force || now - d.historyAt > HISTORY_MAX_AGE) {
                 d = d.copy(history = WalletApi.categorisedHistory(token), historyAt = now)

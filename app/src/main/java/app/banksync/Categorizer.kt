@@ -106,13 +106,17 @@ object Categorizer {
 
     fun matchWalletRule(text: String, rules: List<WalletRule>, accountId: String): WalletRule? {
         val lower = text.lowercase()
+        val squashed = squash(lower)
         var best: WalletRule? = null
         var bestLen = 0
         for (rule in rules) {
             if (rule.accountId.isNotEmpty() && rule.accountId != accountId) continue
             for (kw in rule.keywords) {
                 val k = kw.trim().lowercase()
-                if (k.length > bestLen && k in lower) {
+                // As written first; failing that, ignoring spaces and punctuation, so "grab food" finds "GRABFOOD"
+                // (4+ characters, so a short keyword can't match across word ends).
+                val hit = k in lower || (squash(k).length >= 4 && squash(k) in squashed)
+                if (k.length > bestLen && hit) {
                     best = rule
                     bestLen = k.length
                 }
@@ -120,6 +124,8 @@ object Categorizer {
         }
         return best
     }
+
+    private fun squash(s: String) = s.replace(Regex("[^a-z0-9]"), "")
 
     /** The most common category among matching past records; ties go to the most recent (history is newest first). */
     fun guess(payee: String, income: Boolean, history: List<PastRecord>): CategoryPick? {

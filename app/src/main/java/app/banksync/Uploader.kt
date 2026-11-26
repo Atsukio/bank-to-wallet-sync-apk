@@ -135,6 +135,10 @@ object Uploader {
         WalletCache.refresh(context, token)
         // Planned payments too: new alerts can be matched, and held ones close once paid in Wallet.
         WalletCache.refreshPlanned(context, token)
+        // Rows held for approval with no category may find one now that the cache is fresher.
+        for (rec in store.reviewWithoutCategory()) {
+            WalletCache.pick(context, rec.note.orEmpty(), rec.payee, rec.amount ?: continue, rec.account)?.let { store.setCategory(rec.id, it) }
+        }
 
         while (true) {
             if (cancelled()) return Result.Retry

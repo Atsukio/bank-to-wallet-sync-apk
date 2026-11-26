@@ -109,4 +109,17 @@ class CategorizerTest {
     fun nothingKnownGivesNoCategory() {
         assertNull(pick("You spent RM 5.00", null))
     }
+
+    @Test
+    fun aWalletKeywordMatchesIgnoringSpacesAndPunctuation() {
+        val rule = WalletRule(listOf("grab food"), "c-food", "Food", emptyList())
+        assertEquals("c-food", Categorizer.matchWalletRule("GRABFOOD KL 1234", listOf(rule), "a-1")?.categoryId)
+        assertEquals("c-food", Categorizer.matchWalletRule("Paid to GRAB-FOOD", listOf(rule), "a-1")?.categoryId)
+    }
+
+    @Test
+    fun aShortKeywordDoesNotMatchAcrossWordEnds() {
+        val rule = WalletRule(listOf("a b"), "c-x", "X", emptyList())
+        assertNull(Categorizer.matchWalletRule("cab bill", listOf(rule), "a-1"))
+    }
 }
