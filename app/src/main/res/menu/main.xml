@@ -17,6 +17,10 @@
         android:title="Check planned payments"
         app:showAsAction="never" />
     <item
+        android:id="@+id/menuCopyAttention"
+        android:title="Copy items that need you"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/menuHide"
         android:checkable="true"
         android:title="Hide amounts and payees"

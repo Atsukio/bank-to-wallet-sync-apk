@@ -118,6 +118,7 @@ class MainActivity : LockedActivity() {
                     R.id.menuDemo -> if (Demo.active) stopDemo() else startDemo()
                     R.id.menuScan -> scan()
                     R.id.menuPlanned -> checkAllPlanned()
+                    R.id.menuCopyAttention -> copyAttention()
                     R.id.menuHide -> {
                         settings.hideDetails = !settings.hideDetails
                         refresh()
@@ -311,6 +312,7 @@ class MainActivity : LockedActivity() {
             findItem(R.id.menuClear)?.isVisible = c[Store.SYNCED] + c[Store.UNPARSED] > 0
             // Only something held for a planned payment can be closed by checking.
             findItem(R.id.menuPlanned)?.isVisible = c[Store.PLANNED] > 0
+            findItem(R.id.menuCopyAttention)?.isVisible = c[Store.UNPARSED] + c[Store.REVIEW] + c[Store.FAILED] > 0
         }
         renderHero(c)
         renderChecks()
@@ -594,6 +596,34 @@ class MainActivity : LockedActivity() {
                 refresh()
             }
         }.start()
+    }
+
+    /**
+     * Puts the failed, not-understood and waiting-for-approval items on the clipboard as text to paste
+     * into a chat. Masked unless the owner picks full details (see [NeedsAction]).
+     */
+    private fun copyAttention() {
+        val rows = NeedsAction.rows(store.recent(500))
+        if (rows.isEmpty()) return toast("Nothing needs you right now")
+        fun copy(full: Boolean) {
+            val clip = android.content.ClipData.newPlainText("Bank to Wallet", NeedsAction.text(rows, full))
+            if (Build.VERSION.SDK_INT >= 33) {
+                // Keeps the keyboard's clipboard preview and the paste confirmation from showing the text.
+                clip.description.extras = android.os.PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
+            }
+            (getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(clip)
+            toast("Copied ${rows.size} item${if (rows.size == 1) "" else "s"}${if (full) "" else ", masked"}")
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Copy ${rows.size} item${if (rows.size == 1) "" else "s"} that need you?")
+            .setMessage(
+                "Masked hides digits, merchant names and capitalised words, but keeps the alert's wording so a fix is possible. " +
+                    "Check it before you share it.\n\nFull details copies everything as it is, so only use it for yourself."
+            )
+            .setPositiveButton("Copy masked") { _, _ -> copy(false) }
+            .setNeutralButton("Full details") { _, _ -> copy(true) }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private fun confirmClear() {
