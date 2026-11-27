@@ -30,6 +30,12 @@ object Parser {
         RegexOption.IGNORE_CASE
     )
 
+    /** [payeeRe] anchored to the amount: "RM10.00 to <name>", so an earlier "to" in a heading can't win. */
+    private val afterAmountRe = Regex(
+        """(?:a\$|us\$|nz\$|s\$|[$€£]|\b(?:rm|myr|aud|usd|nzd|sgd|eur|gbp)\s?)\s?\d[\d,]*(?:\.\d{1,2})?\s+(?:at|to|from)\s+((?:[^.,\n]|\.(?=\S))+?)(?=\s+(?:on|with|using|via|for|ending|card)\b|\.(?!\S)|[,\n]|$)""",
+        RegexOption.IGNORE_CASE
+    )
+
     /** Touch 'n Go: "Cash in Successful You have successfuly cashed in RM14.85 into your GO+ account." */
     private val cashInRe = Regex("""\bcash(?:ed)?[\s-]?in\b[\s\S]{0,120}?\bgo\s?\+""", RegexOption.IGNORE_CASE)
 
@@ -161,6 +167,8 @@ object Parser {
             """\bwhen you (?:spend|pay|shop|top up|transfer|buy|purchase|book|subscribe)\b""", """\benjoy\b""",
             // Not a bare "code:", which real alerts use for approval codes.
             """\b(?:use|using|with) (?:promo |voucher )?code\b""", """\bchip in\b""",
+            // Reward campaigns: "complete 2 FPX transactions ... and win RM5 cashback" talks about money but moved none.
+            """\bwin (?:up to )?(?:rm|myr)\s?\d""", """\bcomplete \d+ [^.]{0,40}transactions?\b""", """\bare (?:now )?live\b""",
             """\bminimum payment\b""", """\b(?:payment )?(?:is )?due (?:on|by|date)\b""", """\bstatement is (?:ready|available)\b""",
             """\breminder\b""", """\bkeep (?:earning|saving|growing)\b""", """\bthe more you\b""",
             // Group splits: the alert shows the whole bill, not what the user paid.
@@ -226,8 +234,10 @@ object Parser {
         }
         // "to you" / "from you" names the user, not the other party, a candidate that swallowed an
         // amount ("to Mobile/ID RM 10") isn't a name either, and nor is a masked number ("to *****").
-        val payee = (senderRe.find(text) ?: payeeRe.find(text))?.groupValues?.get(1)
-            ?.replace(phoneTailRe, "")?.trim()?.take(100)
+        // The name right after the amount is the other party ("... of RM10.00 to Sample Shop?"); looked for
+        // first because a prompt such as "Tap to confirm card payment" has an earlier "to" that isn't.
+        val payee = (senderRe.find(text) ?: afterAmountRe.find(text) ?: payeeRe.find(text))?.groupValues?.get(1)
+            ?.replace(phoneTailRe, "")?.trim()?.trimEnd('?', '!')?.trim()?.take(100)
             ?.takeIf {
                 it.isNotEmpty() && !it.equals("you", ignoreCase = true) && amountRe.find(it) == null && "**" !in it
             }

@@ -341,7 +341,16 @@ class ParserTest {
             "TNG eWallet DuitNow Transfer is unsuccessful RM 50.00 transfer to Sample Person was unsuccessful. Refund has been made to your eWallet.",
             "Sample Bank Transfer failed RM 20.00 to Sample Person was not sent.",
             "Sample Card RM 35.00 payment declined at Sample Shop.",
+            // A reward campaign: "cashback" and an amount, but nothing was paid or received.
+            "Sample Bank Payday Rewards Are Live This week, complete 2 FPX transactions (RM20 each), approve it in the app, and win RM5 cashback",
         ).forEach { assertTrue(it, Parser.isNotice(it)) }
+    }
+
+    @Test
+    fun aConfirmationPromptNamesTheShopNotTheWordConfirm() {
+        val p = Parser.parse("Tap to confirm card payment Confirm card payment of RM10.00 to SAMPLE SHOP DP?")!!
+        assertEquals(-10.0, p.amount, 0.0)
+        assertEquals("SAMPLE SHOP DP", p.payee)
     }
 
     @Test
