@@ -24,4 +24,16 @@ class MoneyPlusTest {
         assertTrue(MoneyPlus.isShopee("Shopee MY"))
         assertFalse(MoneyPlus.isShopee("Sample Bank"))
     }
+
+    @Test
+    fun aShopeePayTopUpIsRecognised() {
+        assertTrue(MoneyPlus.isTopUp("Top-up Completed Your Top up request of RM12.30 is successful."))
+        assertTrue(MoneyPlus.isTopUp("ShopeePay Your top-up request of RM5.00 was successful."))
+    }
+
+    @Test
+    fun aPaymentOrTransferIsNotATopUp() {
+        assertFalse(MoneyPlus.isTopUp("ShopeePay ShopeePay money received! Sample Person has transferred RM5.00 to your ShopeePay wallet via DuitNow."))
+        assertFalse(MoneyPlus.isTopUp("Sample Bank You paid RM5.00 at Sample Shop"))
+    }
 }

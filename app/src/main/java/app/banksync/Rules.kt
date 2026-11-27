@@ -159,6 +159,14 @@ object MoneyPlus {
 
     /** The Shopee app, by the label it is linked under. */
     fun isShopee(appLabel: String): Boolean = shopee.containsMatchIn(appLabel)
+
+    private val topUp = Regex("""\btop[\s-]?up completed\b|\byour top[\s-]?up request\b(?:[^.]|\.(?=\d)){0,60}\bsuccessful""", RegexOption.IGNORE_CASE)
+
+    /**
+     * ShopeePay's "Top-up Completed": money moved from a bank into ShopeePay, which the bank's own alert
+     * already records. It has no direction word, so it can't be read as a payment either. Always ignored.
+     */
+    fun isTopUp(text: String): Boolean = topUp.containsMatchIn(text)
 }
 
 object CatchUp {

@@ -84,6 +84,8 @@ class BankNotificationListener : NotificationListenerService() {
 
         if (text.isEmpty()) return done(false)
         if (IgnoreWords.matches(settings.ignoreWords, text)) return done(false)
+        // ShopeePay top-ups are the bank's outgoing payment, already captured from the bank's own alert.
+        if (MoneyPlus.isTopUp(text) && settings.rulesFor(sbn.packageName).orEmpty().any { MoneyPlus.isShopee(it.label) }) return done(false)
         // Banks also post logins, ads and reminders; those aren't kept or shown as "needs you".
         if (settings.skipNotices && Parser.isNotice(text)) return done(false)
 
