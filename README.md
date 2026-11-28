@@ -1,7 +1,7 @@
 # Bank to Wallet
 
 [![CI](https://github.com/Atsukio/bank-to-wallet-sync-apk/actions/workflows/ci.yml/badge.svg)](https://github.com/Atsukio/bank-to-wallet-sync-apk/actions/workflows/ci.yml)
-![Version](https://img.shields.io/badge/version-1.8.1-teal)
+![Version](https://img.shields.io/badge/version-1.8.2-teal)
 ![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-7F52FF?logo=kotlin&logoColor=white)
 ![Material 3](https://img.shields.io/badge/Material%203-757575?logo=materialdesign&logoColor=white)

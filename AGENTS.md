@@ -20,6 +20,7 @@ Single module `app/`, Kotlin, Android Views with Material 3 (not Compose), every
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Every source file's role: background path, screens, pure tested objects, resources, tools |
 | [docs/BEHAVIOUR.md](docs/BEHAVIOUR.md) | Capture pipeline, categories, edits and races, uploads, app lock |
 | [docs/WALLET-API.md](docs/WALLET-API.md) | Wallet REST API notes and limits |
+| [docs/research/](docs/research/) | One note per orchestration task (what was asked, what agents found, what was done); no real transaction values |
 | [PRIVACY.md](PRIVACY.md) | Public privacy policy; keep it true to the code, updated in the same change |
 | [store/LISTING.md](store/LISTING.md) | Play listing, Data safety answers, release notes |
 
@@ -82,6 +83,7 @@ Read by the `android-play-release` skill (TeamPotatoes/claude-skills); "the usua
 
 - Take the lead on tooling, refactors, tests and docs, and commit that work. Ask before user-visible product changes, larger features, new app libraries, pushing or releasing; offer to commit product work when a coherent set is ready. Once the owner asks for a push, push to `main`. The owner can hand a decision over ("leave it to you"); that covers the task at hand, not pushing or releasing.
 - Agent orchestration is the assistant's call, no need to ask. Subagents (Agent tool) need no opt-in; a Workflow script only when the owner asks or turns ultracode on. Models: Haiku for simple tasks with no reasoning (searches, usages, lookups, web reading); for tasks that need reasoning, Haiku plus the assistant's own review or Sonnet, whichever costs fewer tokens; Opus only when really needed, in which case tell the owner so they can switch the session model.
+- After an orchestration task, write its findings to `docs/research/<topic>.md` (task, date, models used, findings, what was done or left open), so the next session needn't redo it. Keep it short and free of real values.
 - Prefer keeping guidance in the repo (this file, `docs/`) over assistant memory; memory is for what's private to the owner or confidential.
 - End every change report with a short "Ideas" list of next steps.
 - They test on their own phone with real banks; screenshots may contain real values (see the data rules).
@@ -89,8 +91,8 @@ Read by the `android-play-release` skill (TeamPotatoes/claude-skills); "the usua
 
 ## Status as of 2026-11-26
 
-- On Play: 1.8 (versionCode 15) and 1.8.1 (versionCode 16, SPayLater only for Shopee and ShopeePay alerts). Release history is in `Changelog.kt`. Next is 1.8.2 (versionCode 17), not cut: it takes the copy action ("Copy items that need you") and the category fixes (Wallet keywords ignoring spacing, held rows re-picked, rules kept when categories fail), committed locally and not pushed, to be tested by the owner first.
-- Unverified on a real phone: SPayLater routing and the Shopee duplicate handling (open: a synthetic sample of the Shopee "Payment" activity alert, a copy sent before the SPayLater alert arrives stays in Wallet, older rules without a saved currency need relinking, the Shopee ⋮ menu needs a demo rule in `Demo.kt`, which would change the Play screenshots), dismissing Money+ notifications (including Shopee's group summary), Remove from Wallet (`DELETE` with a body, Wallet's answers), the sheet's upload pause, whether `pairingMode: existing` turns the sent side into a transfer, notification buttons and Change after the app lock, the 9 pm alarm, the disclosure dialog and battery page, app lock rotation, labels on created records, the new copy action.
+- On Play: 1.8 (versionCode 15) and 1.8.1 (versionCode 16). Release history is in `Changelog.kt`. 1.8.2 (versionCode 17, 28 Nov 2026) is built and committed locally, not pushed or uploaded: copy items that need you, discard not understood, ShopeePay top-ups ignored, Ryt confirm prompts and reward campaigns, category fixes. Work after it needs versionCode 18 once it's uploaded; ask before adding to it.
+- Unverified on a real phone: SPayLater routing and the Shopee duplicate handling (open: a synthetic sample of the Shopee "Payment" activity alert, a copy sent before the SPayLater alert arrives stays in Wallet, older rules without a saved currency need relinking, the Shopee ⋮ menu needs a demo rule in `Demo.kt`, which would change the Play screenshots), dismissing Money+ notifications (including Shopee's group summary), Remove from Wallet (`DELETE` with a body, Wallet's answers), the sheet's upload pause, whether `pairingMode: existing` turns the sent side into a transfer, notification buttons and Change after the app lock, the 9 pm alarm, the disclosure dialog and battery page, app lock rotation, labels on created records, the new copy and discard actions.
 - Planned payments (1.7): the owner's Settings › Planned payments check showed amounts stored positive with `type`, no occurrences listed even just after marking one paid, and `paymentCount` rising on marking paid while `dueDate` stays. Unverified: the date of the record marking paid makes (`paidBy` looks from 3 days before the due day).
 - Edit in Wallet works on the owner's phone.
 - Waiting on the owner: dummy samples of non-DuitNow transfer alerts; the Play Console forms and 12-tester closed test; decisions on the USD estimate, the note default and a wider duplicate check.

@@ -109,13 +109,13 @@ To retake them, run `.\tools\screenshots.ps1` from the repo root (about a minute
 ## Release
 1. Build the bundle: `.\gradlew.bat bundleRelease` (with `keystore.properties` in place), output `app/build/outputs/bundle/release/app-release.aab`.
 2. First upload: **Test and release › Testing › Closed testing**, create a track, add testers, upload the `.aab`, add release notes (the latest `Changelog` entry), roll out.
-3. Release notes for 1.8.1 (Play's limit is 500 characters):
+3. Release notes for 1.8.2 (Play's limit is 500 characters):
 
 ```
-• SPayLater payments from Shopee go to their own Wallet account: link one named SPayLater in Settings › Bank apps
-• Shopee's repeat of an SPayLater payment is skipped, so it isn't sent twice
-• Account lists show each account's currency
-• Ryt Bank group notices, app update prompts and unsuccessful transfers no longer show as needing you
+• New in the ⋮ menu: Copy items that need you (masked by default) and Discard not understood
+• ShopeePay "Top-up Completed" alerts are ignored
+• Ryt Bank card payment prompts show the shop's name; bank reward campaigns no longer count as money received
+• Better category matching: Wallet keywords match despite spacing, and items waiting for approval get another check
 ```
 
 4. Personal developer accounts need 12 testers opted in for 14 days in a row before **Production** can be applied for.

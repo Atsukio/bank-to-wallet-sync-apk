@@ -1,6 +1,6 @@
 # Privacy Policy
 
-_Bank to Wallet (Android app, package `app.banksync`) · last updated 7 November 2026_
+_Bank to Wallet (Android app, package `app.banksync`) · last updated 28 November 2026_
 
 Bank to Wallet reads the transaction notifications from the bank apps you choose and adds them as records in your BudgetBakers Wallet account. This policy explains what the app does with your data. In short: everything stays on your phone, except the transactions it sends to your own Wallet account.
 
@@ -32,6 +32,7 @@ The app turns off Android backup and phone-to-phone transfer, so none of this is
 - Turn notification access off at any time in Android's settings; the app then reads nothing.
 - Pause capture from the Quick Settings tile or the app.
 - Turn on **Ask before sending** to approve each record before it goes to Wallet.
+- **Copy items that need you** (in the ⋮ menu) puts text on your phone's clipboard only when you choose it, masked by default or in full if you pick that. The app never sends it anywhere; where you paste it is up to you.
 - Remove a bank app, clear the history, forget remembered choices, or uninstall the app to delete everything on the phone. Records already in Wallet stay there until you delete them in Wallet.
 
 ## Children

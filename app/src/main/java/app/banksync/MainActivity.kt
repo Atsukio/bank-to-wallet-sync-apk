@@ -124,6 +124,7 @@ class MainActivity : LockedActivity() {
                         refresh()
                     }
                     R.id.menuClear -> confirmClear()
+                    R.id.menuDiscardUnparsed -> confirmDiscardUnparsed()
                 }
                 true
             }
@@ -313,6 +314,7 @@ class MainActivity : LockedActivity() {
             // Only something held for a planned payment can be closed by checking.
             findItem(R.id.menuPlanned)?.isVisible = c[Store.PLANNED] > 0
             findItem(R.id.menuCopyAttention)?.isVisible = c[Store.UNPARSED] + c[Store.REVIEW] + c[Store.FAILED] > 0
+            findItem(R.id.menuDiscardUnparsed)?.isVisible = c[Store.UNPARSED] > 0
         }
         renderHero(c)
         renderChecks()
@@ -624,6 +626,25 @@ class MainActivity : LockedActivity() {
             .setNeutralButton("Full details") { _, _ -> copy(true) }
             .setNegativeButton("Cancel", null)
             .show()
+    }
+
+    /** For rows a parser fix has made obsolete: drops every "Couldn't read" row and nothing else. */
+    private fun confirmDiscardUnparsed() {
+        val n = store.counts()[Store.UNPARSED]
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Discard $n not-understood item${if (n == 1) "" else "s"}?")
+            .setMessage(
+                "Removes the items the app couldn't read from this list. Nothing in Wallet changes, and waiting, failed or " +
+                    "approval items stay.\n\nIf the bank's alert is still in your notification shade, a scan could pick it up again."
+            )
+            .setPositiveButton("Discard") { _, _ ->
+                store.clearUnparsed()
+                if (!Demo.active) Notifier.cancelUnparsed(this)
+                refresh()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+            .danger(DialogInterface.BUTTON_POSITIVE)
     }
 
     private fun confirmClear() {

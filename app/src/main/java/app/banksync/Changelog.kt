@@ -13,6 +13,16 @@ class Release(val code: Int, val name: String, val date: String, val changes: Li
 object Changelog {
     val releases = listOf(
         Release(
+            17, "1.8.2", "28 Nov 2026",
+            listOf(
+                "Copy items that need you: in the ⋮ menu, copy the items that couldn't be read, are waiting for approval or failed, ready to paste into a chat. Digits, merchant names and links are hidden unless you choose Full details.",
+                "Discard not understood: in the ⋮ menu, clear every item the app couldn't read in one go.",
+                "ShopeePay \"Top-up Completed\" alerts are ignored, since the bank's own alert already records the payment.",
+                "Ryt Bank card payment prompts now show the shop's name instead of \"confirm\", and bank reward campaigns (such as \"win RM5 cashback\") are no longer read as money received.",
+                "Categories: a Wallet rule keyword now matches even when the alert spaces it differently (\"grab food\" finds \"GRABFOOD\"), and items waiting for approval get another category check on the next upload.",
+            )
+        ),
+        Release(
             16, "1.8.1", "11 Nov 2026",
             listOf(
                 "SPayLater handling now applies only to alerts from Shopee and ShopeePay. A bank alert that names SPayLater, such as one from MAE, is treated like any other alert from that bank and no longer asks whether to ignore SPayLater payments.",

@@ -394,6 +394,9 @@ class Store private constructor(context: Context, name: String?) : SQLiteOpenHel
     }
 
     /** Clears sent and not-understood rows, keeping sent ones whose changes are still on their way to Wallet. */
+    /** Removes every not-understood row (never a sent or waiting one); returns how many went. */
+    fun clearUnparsed(): Int = writableDatabase.delete("rec", "status=$UNPARSED", null)
+
     fun clearHistory() {
         writableDatabase.delete("rec", "status IN ($SYNCED,$UNPARSED) AND $NOTHING_TO_SEND", null)
     }
