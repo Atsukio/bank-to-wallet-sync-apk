@@ -69,6 +69,100 @@ class MerchantListTest {
     }
 
     @Test
+    fun brandBeatsHintWhateverTheLengths() {
+        assertEquals(StdCategory.GROCERIES, out("MYDIN BAKERY SAMPLE"))
+        assertEquals(StdCategory.GROCERIES, out("MYDIN RESTAURANT SAMPLE"))
+        assertEquals(StdCategory.FUEL, out("SHELL RESTAURANT SAMPLE"))
+        assertNull(out("AEON CREDIT BAKERY SAMPLE"))
+        assertEquals(StdCategory.RESTAURANT, out("SAMPLE PIZZA CAFE"))
+    }
+
+    @Test
+    fun hintsInMalayAndEnglishGuessTheBusiness() {
+        assertEquals(StdCategory.RESTAURANT, out("KEDAI MAKAN SAMPLE"))
+        assertEquals(StdCategory.RESTAURANT, out("NASI LEMAK SAMPLE"))
+        assertEquals(StdCategory.RESTAURANT, out("SAMPLE SEAFOOD"))
+        assertEquals(StdCategory.RESTAURANT, out("SAMPLE STEAMBOAT"))
+        assertEquals(StdCategory.RESTAURANT, out("SAMPLE PAN MEE"))
+        assertEquals(StdCategory.BAR_CAFE, out("SAMPLE BAKERY"))
+        assertEquals(StdCategory.BAR_CAFE, out("KOPI SAMPLE"))
+        assertEquals(StdCategory.BAR_CAFE, out("SAMPLE BOBA"))
+        assertEquals(StdCategory.GROCERIES, out("KEDAI RUNCIT SAMPLE"))
+        assertEquals(StdCategory.GROCERIES, out("SAMPLE SAYUR"))
+        assertEquals(StdCategory.GROCERIES, out("BORONG SAMPLE"))
+        assertEquals(StdCategory.VEHICLE_MAINTENANCE, out("BENGKEL SAMPLE AUTO"))
+        assertEquals(StdCategory.VEHICLE_MAINTENANCE, out("SAMPLE TAYAR"))
+        assertEquals(StdCategory.VEHICLE_MAINTENANCE, out("SAMPLE CAR WASH"))
+        assertEquals(StdCategory.VEHICLE_MAINTENANCE, out("SAMPLE AUTO PARTS"))
+        assertEquals(StdCategory.HOME_GARDEN, out("DOBI SAMPLE"))
+        assertEquals(StdCategory.HOME_GARDEN, out("SAMPLE FURNITURE"))
+        assertEquals(StdCategory.HEALTH_CARE, out("SAMPLE OPTICAL"))
+        assertEquals(StdCategory.HEALTH_CARE, out("SAMPLE DENTAL"))
+        assertEquals(StdCategory.STATIONERY, out("SAMPLE PRINTING"))
+        assertEquals(StdCategory.CLOTHES, out("SAMPLE BOUTIQUE"))
+        assertEquals(StdCategory.JEWELS, out("EMAS SAMPLE"))
+        assertEquals(StdCategory.KIDS, out("SAMPLE TOYS"))
+        assertEquals(StdCategory.GIFTS_JOY, out("SAMPLE FLORIST"))
+        assertEquals(StdCategory.EDUCATION, out("SAMPLE ACADEMY"))
+        assertEquals(StdCategory.HOLIDAY, out("SAMPLE TOURS"))
+        assertEquals(StdCategory.WELLNESS_BEAUTY, out("SAMPLE SPA"))
+        assertEquals(StdCategory.ACTIVE_SPORT, out("SAMPLE FITNESS"))
+        assertEquals(StdCategory.DRUG_STORE, out("SAMPLE PHARMACY"))
+    }
+
+    @Test
+    fun longerHintWinsWithinTheHintTier() {
+        assertEquals(StdCategory.PETS, out("SAMPLE VETERINARY CLINIC"))
+        assertEquals(StdCategory.WELLNESS_BEAUTY, out("SAMPLE AESTHETIC CLINIC"))
+        assertEquals(StdCategory.HEALTH_CARE, out("SAMPLE KLINIK"))
+    }
+
+    @Test
+    fun stemsMatchWordStartsOnly() {
+        assertEquals(StdCategory.JEWELS, out("SAMPLE JEWELLERS"))
+        assertEquals(StdCategory.JEWELS, out("SAMPLE JEWELRY"))
+        assertEquals(StdCategory.PETS, out("SAMPLE VETERINARIAN"))
+        assertEquals(StdCategory.HEALTH_CARE, out("SAMPLE PHYSIOTHERAPY"))
+        assertEquals(StdCategory.HEALTH_CARE, out("SAMPLE OPTICIAN"))
+        assertEquals(StdCategory.STATIONERY, out("SAMPLE STATIONERS"))
+        assertEquals(StdCategory.CLOTHES, out("SAMPLE TAILORING"))
+        assertNull(out("SAMPLE VETERAN"))
+        assertNull(out("SAMPLE PHYSICS"))
+        assertNull(out("SAMPLE OPTIMUS"))
+        assertNull(out("SAMPLE NOJEWEL"))
+        assertNull(out("SAMPLE JEWE"))
+    }
+
+    @Test
+    fun hintsAreWholeWordsUnlessJoinable() {
+        assertNull(out("SAMPLENASI"))
+        assertNull(out("BAKERYSAMPLE"))
+        assertNull(out("SAMPLE NASIB"))
+        assertEquals(StdCategory.PARKING, out("SAMPLEPARKING01"))
+    }
+
+    @Test
+    fun ambiguousWordsGiveNull() {
+        for (s in listOf("MAS SAMPLE", "SAMPLE INN", "SAMPLE BAR", "SAMPLE PUB", "STAR SAMPLE", "JAYA MAJU GLOBAL",
+            "PASAR SAMPLE", "SAMPLE MOTOR", "SAMPLE FOOD", "SAMPLE TRADING")) {
+            assertNull(s, out(s))
+        }
+    }
+
+    @Test
+    fun personStyleNamesWithTypeLookingWordsGiveNull() {
+        for (s in listOf("LEE MEE LING", "TAN MEE KEE", "NUR BUNGA SAMPLE", "AHMAD BIN MAS")) {
+            assertNull(s, out(s))
+        }
+    }
+
+    @Test
+    fun hintsRespectDirection() {
+        assertNull(inc("KEDAI MAKAN SAMPLE"))
+        assertNull(inc("SAMPLE JEWELLERS"))
+    }
+
+    @Test
     fun blockerBeatsShorterBrand() {
         assertNull(out("AEON CREDIT SAMPLE"))
     }
@@ -113,7 +207,9 @@ class MerchantListTest {
 
     @Test
     fun listIsSizedAndNamesAreUnique() {
-        assertTrue(MerchantList.keywordCount in 150..350)
+        assertTrue(MerchantList.brandCount in 150..400)
+        assertTrue(MerchantList.hintCount in 200..600)
+        assertEquals(MerchantList.keywordCount, MerchantList.brandCount + MerchantList.hintCount)
         assertEquals(StdCategory.entries.size, StdCategory.entries.map { it.walletName }.toSet().size)
     }
 }
