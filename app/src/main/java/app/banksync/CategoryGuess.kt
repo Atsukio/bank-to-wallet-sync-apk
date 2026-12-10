@@ -24,8 +24,22 @@ object CategoryGuess {
      */
     fun standard(walletName: String, categories: List<WalletApi.Category>): WalletApi.Category? {
         val want = norm(walletName)
-        return categories.firstOrNull { it.systemId.isNotEmpty() && norm(it.name) == want }
-            ?: categories.firstOrNull { it.systemId.isNotEmpty() && norm(it.systemId.substringAfterLast("__")) == want }
+        val system = categories.filter { it.systemId.isNotEmpty() }
+        return system.firstOrNull { norm(it.name) == want }
+            ?: system.firstOrNull { norm(it.systemId.substringAfterLast("__")) == want }
+            ?: byFirstWord(walletName, system)
+    }
+
+    /**
+     * Last resort, as Wallet's exact English names aren't published: the one system category whose name starts
+     * with the same word ("Restaurants & fast food" for "Restaurant, fast-food"; 5+ letters compare by their
+     * first five). Two or more such categories, or none, give null rather than a coin toss.
+     */
+    private fun byFirstWord(walletName: String, system: List<WalletApi.Category>): WalletApi.Category? {
+        val first = words(walletName).firstOrNull() ?: return null
+        val key = if (first.length >= 5) first.take(5) else first
+        fun fits(name: String) = words(name).firstOrNull()?.let { if (key.length == 5) it.startsWith(key) else it == key } == true
+        return system.filter { fits(it.name) }.singleOrNull()
     }
 
     /**

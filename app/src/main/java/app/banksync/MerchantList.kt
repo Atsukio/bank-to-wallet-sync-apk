@@ -236,7 +236,7 @@ object MerchantList {
         hint(StdCategory.PARKING, "parkir", "car park")
         hint(StdCategory.TAXI, "taxi", "teksi")
         hint(StdCategory.VEHICLE_MAINTENANCE,
-            "bengkel", "tyre", "tyres", "tire", "tires", "tayar", "workshop", "car wash", "carwash", "auto parts",
+            "bengkel", "tyre", "tyres", "tire", "tires", "tayar", "auto workshop", "car workshop", "car wash", "carwash", "auto parts",
             "autoparts", "car care")
         hint(StdCategory.INTERNET, "broadband")
 

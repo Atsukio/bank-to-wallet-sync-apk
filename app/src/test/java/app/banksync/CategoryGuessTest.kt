@@ -25,6 +25,17 @@ class CategoryGuessTest {
     }
 
     @Test
+    fun aSlightlyDifferentSpellingIsFoundByItsFirstWordWhenOnlyOneFits() {
+        val restaurants = WalletApi.Category("c-rest", "Restaurants & fast food", "Restaurants & fast food", "food_and_drinks__restaurants")
+        assertEquals("c-rest", CategoryGuess.standard("Restaurant, fast-food", listOf(restaurants, groceries))?.id)
+        // Two candidates: no guess rather than a coin toss.
+        val restaurantBar = WalletApi.Category("c-rb", "Restaurant bar", "Restaurant bar", "food_and_drinks__restaurant_bar")
+        assertNull(CategoryGuess.standard("Restaurant, fast-food", listOf(restaurants, restaurantBar)))
+        // A custom category never counts.
+        assertNull(CategoryGuess.standard("Restaurant, fast-food", listOf(WalletApi.Category("c-mine", "Restaurants", "Restaurants", ""))))
+    }
+
+    @Test
     fun aSharedWordTheUsersRecordsAgreeOnWins() {
         val history = listOf(
             past("Kopi Sample Lama", "c-cafe"), past("Kopi Example Baru", "c-cafe"), past("Kopi Demo Jaya", "c-cafe"), past("Other Shop", "c-x"),
@@ -59,6 +70,8 @@ class CategoryGuessTest {
         assertNull(MerchantList.match("LIM J T", false))
         assertEquals(StdCategory.PUBLIC_TRANSPORT, MerchantList.match("PASAR SENI LRT", false))
         assertNull(MerchantList.match("SAMPLE VENDING MACHINES", false))
+        assertNull(MerchantList.match("SAMPLE CREATIVE WORKSHOP", false))
+        assertEquals(StdCategory.VEHICLE_MAINTENANCE, MerchantList.match("SAMPLE AUTO WORKSHOP", false))
     }
 
     @Test

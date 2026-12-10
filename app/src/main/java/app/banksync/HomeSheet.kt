@@ -88,7 +88,10 @@ internal fun MainActivity.renderSheet() {
         if (deleting) {
             add(R.drawable.ic_wallet, "Keep it in Wallet", "Cancels the removal if it hasn't gone yet") { dropEdit(src) }
         } else if (src.error != null) {
-            add(R.drawable.ic_wallet, "Forget my change", "Wallet keeps what it has; this phone keeps showing your change") { dropEdit(src) }
+            // Taking a guess label off is the whole change: forgetting it leaves the label for the user to remove in Wallet.
+            val hint = if (SentEdit.labelsOnly(src.patch)) "The guess label stays on it in Wallet; take it off there"
+                else "Wallet keeps what it has; this phone keeps showing your change"
+            add(R.drawable.ic_wallet, "Forget my change", hint) { dropEdit(src) }
         }
     }
     // A guessed category: keep it, or change it with Edit in Wallet below.

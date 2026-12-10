@@ -26,6 +26,6 @@ Sonnet split `MerchantList` into brands and hint words (Malay and English words 
 
 ## Open
 
-- `StdCategory` names are Wallet's default English names from memory; none confirmed against the app. A wrong name only means that guess finds no category (it also tries the end of `systemId`). Check against Settings › Categories in Wallet.
+- `StdCategory` names are Wallet's default English names from memory; none confirmed against the app. A Haiku search (same day) found no public list: the help-centre article on categories answers 403 to fetches, and API projects use placeholder ids. `standard` therefore also accepts a unique system category with the same first word. Read the real names from Wallet's Settings › Categories. A wrong name only means that guess finds no category (it also tries the end of `systemId`). Check against Settings › Categories in Wallet.
 - Not tried on a real account: the label PATCH, `POST /labels`, and how many new merchants the list catches.
 - `docs/demo.gif` not retaken: the guessed demo row is below what it shows.
