@@ -118,6 +118,7 @@ class MainActivity : LockedActivity() {
                     R.id.menuDemo -> if (Demo.active) stopDemo() else startDemo()
                     R.id.menuScan -> scan()
                     R.id.menuPlanned -> checkAllPlanned()
+                    R.id.menuGuesses -> checkGuesses()
                     R.id.menuCopyAttention -> copyAttention()
                     R.id.menuHide -> {
                         settings.hideDetails = !settings.hideDetails
@@ -236,7 +237,7 @@ class MainActivity : LockedActivity() {
         guide.launch(Intent(this, OnboardingActivity::class.java))
     }
 
-    private fun openSettings() = startActivity(Intent(this, SettingsActivity::class.java))
+    internal fun openSettings() = startActivity(Intent(this, SettingsActivity::class.java))
 
     private fun startDemo() {
         Demo.start(this)
@@ -313,6 +314,11 @@ class MainActivity : LockedActivity() {
             findItem(R.id.menuClear)?.isVisible = c[Store.SYNCED] + c[Store.UNPARSED] > 0
             // Only something held for a planned payment can be closed by checking.
             findItem(R.id.menuPlanned)?.isVisible = c[Store.PLANNED] > 0
+            val guesses = store.guesses().size
+            findItem(R.id.menuGuesses)?.apply {
+                isVisible = guesses > 0
+                title = "Check guessed categories ($guesses)"
+            }
             findItem(R.id.menuCopyAttention)?.isVisible = c[Store.UNPARSED] + c[Store.REVIEW] + c[Store.FAILED] > 0
             findItem(R.id.menuDiscardUnparsed)?.isVisible = c[Store.UNPARSED] > 0
         }

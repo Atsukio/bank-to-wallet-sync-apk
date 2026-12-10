@@ -231,10 +231,17 @@ class SettingsActivity : LockedActivity() {
         val n = settings.categoryMemory().size
         linkText(R.id.memoryRow).text =
             if (n == 0) "None yet. Change a transaction's category to teach it." else "$n merchant(s). Tap to forget them."
-        linkText(R.id.guessRow).text = when {
+        val state = when {
             !settings.guessCategories -> "Off: a merchant nothing else knows goes to Wallet as Unknown"
             settings.guessLabelId.isEmpty() -> "On, without a label. Tap to label guesses in Wallet."
             else -> "On, labelled \"${settings.guessLabelName}\" in Wallet"
+        }
+        linkText(R.id.guessRow).text = if (!settings.guessCategories || d.categories.isEmpty()) state else {
+            // Which of Wallet's standard categories the built-in list can use on this account.
+            val missing = CategoryGuess.missing(d.categories)
+            val all = StdCategory.entries.size
+            state + "\nFinds ${all - missing.size} of $all standard categories" +
+                if (missing.isEmpty()) "" else if (missing.size <= 4) ". Not found: ${missing.joinToString("; ")}" else ""
         }
     }
 

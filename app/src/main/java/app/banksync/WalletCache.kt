@@ -60,7 +60,10 @@ object WalletCache {
                 d = d.copy(categories = WalletApi.categories(token), rulesAt = now)
             }
             if (force || now - d.historyAt > HISTORY_MAX_AGE) {
-                d = d.copy(history = WalletApi.categorisedHistory(token), historyAt = now)
+                // Open guesses aren't evidence: by Wallet id while this phone has them, and by label after.
+                val guesses = Store.get(context).guesses().mapNotNull { it.walletId }.toSet()
+                val history = WalletApi.categorisedHistory(token, skipIds = guesses, skipLabel = Settings(context).guessLabelId)
+                d = d.copy(history = history, historyAt = now)
             }
             save(context, d.withPlannedOf(get(context)))
             true

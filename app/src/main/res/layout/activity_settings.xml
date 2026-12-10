@@ -230,7 +230,7 @@
                 android:layout_marginBottom="8dp"
                 android:paddingStart="4dp"
                 android:paddingEnd="4dp"
-                android:text="Each transaction gets a category from, in order: what you picked before for that merchant, the rules below, your Wallet rules, then your past Wallet records."
+                android:text="Each transaction gets a category from, in order: what you picked before for that merchant, the rules below, your Wallet rules, then your past Wallet records. With none of those, it can guess from the merchant's name (see below)."
                 android:textAppearance="?attr/textAppearanceBodyMedium"
                 android:textColor="?attr/colorOnSurfaceVariant" />
 
@@ -319,7 +319,7 @@
 
                     <TextView
                         style="@style/Widget.BankSync.SettingHint"
-                        android:text="Only transactions no category could be picked for wait for you; the rest go straight away. Off, they go to Wallet as Unknown." />
+                        android:text="Only transactions no category could be picked or guessed for wait for you; the rest go straight away. Off, they go to Wallet as Unknown." />
 
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/cashInSwitch"

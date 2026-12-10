@@ -95,6 +95,10 @@ internal fun MainActivity.renderSheet() {
     if (src.status == Store.SYNCED && src.categorySource == CategorySource.GUESS && !SentEdit.deleting(src.patch)) {
         val hint = "Remembers it for this merchant" + if (src.labelIds.isNotEmpty() && src.walletId != null) " and takes the guess label off in Wallet" else ""
         add(R.drawable.ic_check_circle, "${src.categoryName ?: "Category"} looks right", hint) { confirmGuess(src) }
+        // Without a label, guesses can't be told apart in Wallet itself; say where to set one.
+        if (settings.guessLabelId.isEmpty() && !Demo.active) {
+            add(R.drawable.ic_label, "Label guesses in Wallet…", "Settings › Categories › Guess new merchants") { openSettings() }
+        }
     }
     if (SentEdit.editable(src) && !SentEdit.deleting(src.patch)) {
         add(R.drawable.ic_edit, "Edit in Wallet", "Amount, payee, account, category or note. Replaces what Wallet has", close = false) {
@@ -281,16 +285,52 @@ internal fun MainActivity.confirmDeleteSent(r: Rec) {
 
 /** "… looks right" on a guessed category: it becomes the user's choice, for this merchant from now on too. */
 internal fun MainActivity.confirmGuess(r: Rec) {
-    if (!store.confirmGuess(r.id)) return toast("This record's category was already changed")
-    val queued = store.get(r.id)?.patch
-    if (Demo.active) {
-        // Nothing goes to Wallet in the demo, and demo categories mustn't land in the real memory.
-        queued?.let { store.editDone(r.id, it) }
-    } else {
-        r.categoryId?.let { settings.rememberCategory(r.payee, it, r.categoryName ?: "Category") }
-        if (queued != null) Uploader.schedule(this)
-    }
+    if (confirmGuesses(listOf(r)) == 0) toast("This record's category was already changed")
     refresh()
+}
+
+/** Confirms each of [recs] that is still a guess; returns how many were. The label removals go in one upload. */
+private fun MainActivity.confirmGuesses(recs: List<Rec>): Int {
+    var done = 0
+    var queued = false
+    for (r in recs) {
+        if (!store.confirmGuess(r.id)) continue
+        done++
+        val patch = store.get(r.id)?.patch
+        if (Demo.active) {
+            // Nothing goes to Wallet in the demo, and demo categories mustn't land in the real memory.
+            patch?.let { store.editDone(r.id, it) }
+        } else {
+            r.categoryId?.let { settings.rememberCategory(r.payee, it, r.categoryName ?: "Category") }
+            queued = queued || patch != null
+        }
+    }
+    if (queued) Uploader.schedule(this)
+    return done
+}
+
+/**
+ * The menu's "Check guessed categories": every sent guess in one list. Tapping one opens its sheet to keep or
+ * change it; "All look right" confirms the lot, so a wrong one is fixed first and the rest in one tap.
+ */
+internal fun MainActivity.checkGuesses() {
+    val list = store.guesses()
+    if (list.isEmpty()) return toast("No guessed categories to check")
+    val hide = settings.hideDetails
+    val rows = list.map { r ->
+        val who = if (hide) (if ((r.amount ?: 0.0) > 0) "Money in" else "Payment") else r.payee?.takeIf { it.isNotBlank() } ?: "Payment"
+        "$who → ${r.categoryName ?: "Category"}"
+    }
+    MaterialAlertDialogBuilder(this)
+        .setTitle("Guessed categories")
+        .setItems(rows.toTypedArray()) { _, i -> showActions(list[i].id) }
+        .setPositiveButton(if (list.size == 1) "Looks right" else "All ${list.size} look right") { _, _ ->
+            val n = confirmGuesses(list)
+            refresh()
+            toast(if (n == 1) "1 category confirmed" else "$n categories confirmed")
+        }
+        .setNegativeButton("Close", null)
+        .show()
 }
 
 /** Sends a change or removal Wallet refused once more. */

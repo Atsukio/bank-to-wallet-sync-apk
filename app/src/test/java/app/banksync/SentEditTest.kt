@@ -120,6 +120,14 @@ class SentEditTest {
     }
 
     @Test
+    fun aLabelOnlyPatchIsToldApart() {
+        assertTrue(SentEdit.labelsOnly("{\"labelIds\":{\"remove\":[\"l-1\"]}}"))
+        assertFalse(SentEdit.labelsOnly("{\"labelIds\":{\"remove\":[\"l-1\"]},\"note\":\"Lunch\"}"))
+        assertFalse(SentEdit.labelsOnly(null))
+        assertFalse(SentEdit.labelsOnly("not json"))
+    }
+
+    @Test
     fun aRemovalIsToldApartFromAChange() {
         assertTrue(SentEdit.deleting(SentEdit.deletePatch()))
         assertFalse(SentEdit.deleting(JSONObject().put("note", "Lunch").toString()))

@@ -173,6 +173,12 @@ class Store private constructor(context: Context, name: String?) : SQLiteOpenHel
         }
     }
 
+    /** Drops the labels of a record still to send, after Wallet refused one; it goes again without them. */
+    fun dropLabels(id: Long) {
+        val v = ContentValues().apply { putNull("labelIds") }
+        writableDatabase.update("rec", v, "id=? AND status IN ($PENDING,$REVIEW)", arrayOf(id.toString()))
+    }
+
     /** Drops a category Wallet refused; the record stays queued and gets another pick before it goes. */
     fun clearCategory(id: Long) {
         val v = ContentValues().apply { putCategory(null) }
@@ -196,6 +202,9 @@ class Store private constructor(context: Context, name: String?) : SQLiteOpenHel
     fun reviewWithoutCategory(): List<Rec> = query("status=$REVIEW AND categoryId IS NULL AND amount IS NOT NULL AND pairId IS NULL AND transferTo IS NULL", "id", 50)
 
     fun recent(limit: Int): List<Rec> = query(null, "id DESC", limit)
+
+    /** Sent records whose category is still a guess, newest first ([confirmGuess]). */
+    fun guesses(): List<Rec> = query("status=$SYNCED AND categorySource='${CategorySource.GUESS}'", "id DESC", 100)
 
     fun get(id: Long): Rec? = query("id=$id", "id", 1).firstOrNull()
 

@@ -333,7 +333,7 @@
 
                 <TextView
                     style="@style/Widget.BankSync.SettingHint"
-                    android:text="Only transactions no category could be picked for wait for you. Off, they go to Wallet as Unknown." />
+                    android:text="Only transactions no category could be picked or guessed for wait for you. Off, they go to Wallet as Unknown." />
 
                 <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/obCapturedSwitch"

@@ -56,6 +56,10 @@ object SentEdit {
         return merged.put("labelIds", labelRemoval(r.labelIds)).toString()
     }
 
+    /** Whether queued [patch] only changes labels, as confirming a guess does. */
+    fun labelsOnly(patch: String?) = patch != null &&
+        runCatching { JSONObject(patch).let { it.length() == 1 && it.has("labelIds") } }.getOrDefault(false)
+
     /** The patch that asks Wallet to delete the record. */
     fun deletePatch(): String = JSONObject().put(DELETE, true).toString()
 

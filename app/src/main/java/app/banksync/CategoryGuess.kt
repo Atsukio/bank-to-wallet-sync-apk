@@ -47,6 +47,13 @@ object CategoryGuess {
         return best?.let { it.first to it.second }
     }
 
+    /** The [StdCategory] names the built-in list can't find among [categories]; empty when all are there. */
+    fun missing(categories: List<WalletApi.Category>): List<String> =
+        StdCategory.entries.map { it.walletName }.filter { standard(it, categories) == null }
+
+    /** Whether a Wallet error for one record is about a label (one deleted or archived since it was chosen). */
+    fun labelRefused(error: String?): Boolean = error != null && Regex("\\blabel", RegexOption.IGNORE_CASE).containsMatchIn(error)
+
     private fun words(s: String) = s.lowercase().split(Regex("[^a-z]+")).filter { it.isNotEmpty() }
 
     private fun norm(s: String) = s.lowercase().replace(Regex("[^a-z0-9]"), "")

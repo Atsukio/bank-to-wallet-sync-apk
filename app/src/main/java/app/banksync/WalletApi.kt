@@ -131,9 +131,11 @@ object WalletApi {
 
     /**
      * Categorised records from the last [days] days, newest first, up to 1000, to learn from.
-     * "Unknown" and voided records teach nothing, so they're skipped.
+     * "Unknown" and voided records teach nothing, so they're skipped, and so are categories nobody has
+     * checked yet: Wallet's own still awaiting one, those in [skipIds] (this app's open guesses) or with the
+     * label [skipLabel] (guesses sent with it), so a wrong guess can't come back as evidence.
      */
-    fun categorisedHistory(token: String, days: Long = 180): List<PastRecord> {
+    fun categorisedHistory(token: String, days: Long = 180, skipIds: Set<String> = emptySet(), skipLabel: String = ""): List<PastRecord> {
         val since = Instant.now().minusSeconds(days * 86_400).toString()
         val out = ArrayList<PastRecord>()
         var offset = 0
@@ -147,7 +149,9 @@ object WalletApi {
                 val cat = rec.optJSONObject("category") ?: continue
                 val catId = cat.optString("id")
                 if (catId.isEmpty() || cat.optString("name").contains("unknown", ignoreCase = true)) continue
-                if (rec.optString("recordState").equals("void", ignoreCase = true)) continue
+                val state = rec.optString("recordState")
+                if (state.equals("void", ignoreCase = true) || state.equals("waitForAssign", ignoreCase = true)) continue
+                if (rec.optString("id") in skipIds || (skipLabel.isNotEmpty() && skipLabel in labelIdsOf(rec))) continue
                 // A transfer's category (Transfer) can't be set on a normal record, so it teaches nothing.
                 if (!rec.isNull("transfer") && rec.has("transfer")) continue
                 val texts = listOf(rec.optString("counterParty"), rec.optString("note")).filter { it.isNotBlank() }
@@ -159,6 +163,14 @@ object WalletApi {
             offset = body.optInt("nextOffset")
         }
         return out
+    }
+
+    /** A record's label ids, whether Wallet sends `labels` as objects or ids, or `labelIds`. */
+    private fun labelIdsOf(rec: JSONObject): Set<String> {
+        val arr = rec.optJSONArray("labels") ?: rec.optJSONArray("labelIds") ?: return emptySet()
+        return (0 until arr.length()).mapNotNull { i ->
+            (arr.optJSONObject(i)?.optString("id") ?: arr.optString(i)).takeIf { it.isNotEmpty() }
+        }.toSet()
     }
 
     /** The user's planned payments (Wallet's standing orders), as Wallet sends them; [Planned] reads them. */

@@ -284,6 +284,14 @@ object Uploader {
                     s.refuseCategory(refused(item)!!)
                     store.clearCategory(rec.id)
                 }
+                // The guess label was deleted or archived in Wallet: stop using it rather than lose the
+                // record, which goes again without it. Settings then shows guesses as unlabelled.
+                s.guessLabelId.isNotEmpty() && s.guessLabelId in rec.labelIds &&
+                    CategoryGuess.labelRefused(item.opt("error")?.toString()) -> {
+                    s.guessLabelId = ""
+                    s.guessLabelName = ""
+                    store.dropLabels(rec.id)
+                }
                 else -> failed.getOrPut(item.opt("error")?.toString()?.take(200) ?: "Rejected") { ArrayList() }.add(rec.id)
             }
         }
@@ -357,7 +365,9 @@ object Uploader {
                                 // No answer we can read, or a server hiccup: it goes again after the backoff.
                                 item == null || isTransient(item) -> {}
                                 // Already gone from Wallet is what a removal wanted.
-                                item.optBoolean("success") || (delete && SentEdit.gone(error)) ->
+                                // So is a label taken off that Wallet no longer has (deleted since).
+                                item.optBoolean("success") || (delete && SentEdit.gone(error)) ||
+                                    (!delete && SentEdit.labelsOnly(r.patch) && CategoryGuess.labelRefused(error)) ->
                                     if (delete) store.delete(r.id) else store.editDone(r.id, r.patch!!)
                                 else -> store.editFailed(r.id, r.patch!!, "$refused: " + (error?.take(200) ?: "rejected"))
                             }

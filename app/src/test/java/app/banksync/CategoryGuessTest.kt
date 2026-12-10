@@ -75,6 +75,22 @@ class CategoryGuessTest {
     }
 
     @Test
+    fun missingListsStandardCategoriesNotFound() {
+        val missing = CategoryGuess.missing(categories)
+        assertEquals(StdCategory.entries.size - 3, missing.size)
+        assertEquals(false, "Fuel" in missing)
+        assertEquals(true, "Taxi" in missing)
+    }
+
+    @Test
+    fun labelErrorsAreToldApart() {
+        assertEquals(true, CategoryGuess.labelRefused("Label 'l-1' not found"))
+        assertEquals(true, CategoryGuess.labelRefused("{\"field\":\"labelIds\",\"message\":\"invalid\"}"))
+        assertEquals(false, CategoryGuess.labelRefused("category 'c-1' is a system category"))
+        assertEquals(false, CategoryGuess.labelRefused(null))
+    }
+
+    @Test
     fun aRefusedCategoryIsNeverGuessed() {
         val g = Categorizer.Guessing(categories, "")
         assertNull(Categorizer.pick("x", "SHELL NEW STATION", -5.0, "a-1", emptyMap(), emptyList(), emptyList(), emptyList(), setOf("c-fuel"), g))
