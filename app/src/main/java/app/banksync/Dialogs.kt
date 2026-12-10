@@ -223,7 +223,8 @@ object Dialogs {
             add("Account", account(main.account) ?: "No longer linked")
         }
         if (!transfer && main.status != Store.UNPARSED) {
-            add("Category", main.categoryName ?: "None (Unknown in Wallet)")
+            val guessed = if (main.categorySource == CategorySource.GUESS) " (guessed)" else ""
+            add("Category", main.categoryName?.let { it + guessed } ?: "None (Unknown in Wallet)")
             val note = main.noteEdit
                 ?: Parser.walletText(main.note.orEmpty(), main.payee, currencies[main.account].orEmpty(), settings.includeNote).note
             add("Note", note?.takeIf { it.isNotBlank() } ?: "None")

@@ -20,8 +20,12 @@ Guess from a built-in merchant list and a looser history match; mark guesses wit
 
 Fixed in `46b678e`: a refused guess label only rescued the first record of a batch; any error mentioning "label" counted as the label being gone; unchecked guesses became history once their rows were purged (now `Settings.guessedIds`); two people sharing a first name could steer a word guess (now 3 records and a name list); confirming touched records being removed and resent refused edits; a few misfiring keywords. Left: "Forget my change" on a refused label removal leaves the label in Wallet.
 
+## Follow-up (same day)
+
+Sonnet split `MerchantList` into brands and hint words (Malay and English words for a kind of business, some as stems; a brand always wins) and added five standard categories. Main session: `UploadOutcome` (pure, tested upload decisions), Wallet's label errors shown in Settings, a one-time Home card offering a label, "(guessed)" in the sheet, a guessed demo record and `7-guessed.png`. Hint words most likely to misfire: workshop, hair, ayam, emas, baby. Dobi/laundry and furniture go to Home, garden (Wallet has no laundry category).
+
 ## Open
 
 - `StdCategory` names are Wallet's default English names from memory; none confirmed against the app. A wrong name only means that guess finds no category (it also tries the end of `systemId`). Check against Settings › Categories in Wallet.
 - Not tried on a real account: the label PATCH, `POST /labels`, and how many new merchants the list catches.
-- Demo has no guessed row (adding one changes the Play screenshots).
+- `docs/demo.gif` not retaken: the guessed demo row is below what it shows.
