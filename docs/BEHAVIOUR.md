@@ -12,10 +12,11 @@ Linked app only → ignore words → `Parser.isNotice` (no amount, or ad/offer/r
 
 ## Categories
 
-Order, best evidence first: remembered choice (`categoryMemory`) → app category rules → Wallet record rules (longest keyword, same account; a keyword also matches ignoring spaces and punctuation, 4+ characters) → history guess (same payee or merchant, same income/expense type; transfers excluded).
+Order, best evidence first: remembered choice (`categoryMemory`) → app category rules → Wallet record rules (longest keyword, same account; a keyword also matches ignoring spaces and punctuation, 4+ characters) → history guess (same payee or merchant, same income/expense type; transfers excluded) → with `guessCategories` on (default), `CategoryGuess`: a payee word the user's past records agree on, else `MerchantList` mapped to a standard Wallet category (never a custom one).
 
-- There is no fallback for a merchant none of these knows: the row is sent with no category, or held as REVIEW when `askNoCategory` is on. Wallet's own app suggests categories with its own model, which its REST API doesn't expose.
-- Rules, categories and history are only fetched when an upload is online anyway; the same upload then gives uncategorised PENDING and REVIEW rows another pick.
+- A guess (`CategorySource.GUESS`) is sent straight away with `guessLabelId` (chosen or created in Settings › Categories; none by default), since Wallet's own "awaiting categorization" state (`waitForAssign`) can't be set through the API. Home shows "Guessed"; the sheet's "… looks right" makes it MANUAL, remembers it for the merchant and queues a PATCH removing the label (`labelIds: {remove}`); changing it in Edit in Wallet removes the label too. A waiting guess gives way to real evidence at upload time (`Store.setCategory` overwrites only null or GUESS).
+- With guessing off, or nothing matching, the row is sent with no category, or held as REVIEW when `askNoCategory` is on (a guess counts as a category).
+- Rules, categories and history are only fetched when an upload is online anyway; the same upload then gives uncategorised (or guessed) PENDING and uncategorised REVIEW rows another pick.
 - Wallet refuses its Transfer category on normal records: it's dropped from lists, and an upload error naming a category adds it to `refusedCategories` and re-picks.
 
 ## Edits and races

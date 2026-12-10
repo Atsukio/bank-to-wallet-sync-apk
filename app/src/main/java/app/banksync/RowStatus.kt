@@ -22,6 +22,8 @@ object RowStatus {
             src.patch != null && src.error != null -> "Wallet refused" to Chip.BAD
             SentEdit.deleting(src.patch) -> "Removing" to Chip.WAIT
             src.patch != null -> "Updating" to Chip.WAIT
+            // In Wallet with a category the app guessed: worth a look, not urgent.
+            src.categorySource == CategorySource.GUESS -> "Guessed" to Chip.WAIT
             else -> null
         }
     }

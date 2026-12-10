@@ -23,6 +23,11 @@ object CategorySource {
     const val HISTORY = "history"
     /** Wallet's record for a planned payment marked paid there. */
     const val PLANNED = "planned"
+    /**
+     * A guess for a merchant nothing above knows ([CategoryGuess]). Sent like any other, with the user's
+     * guess label, and shown as "Guessed" until the user confirms or changes it.
+     */
+    const val GUESS = "guess"
 }
 
 class CategoryPick(val id: String, val name: String, val labelIds: List<String>, val source: String)
@@ -68,10 +73,14 @@ object Merchant {
  * 2. this app's own "alert contains" rules;
  * 3. the user's Wallet rules (longest matching keyword wins);
  * 4. the most common category of past Wallet records for the same payee, else the same merchant,
- *    of the same type (income or expense).
+ *    of the same type (income or expense);
+ * 5. with [Guessing] on, a guess for a merchant none of those knows ([CategoryGuess]).
  * Wallet doesn't apply its own rules to records added through the API, hence all this.
  */
 object Categorizer {
+    /** What guessing needs: the user's Wallet categories, and the label a guessed record gets ("" for none). */
+    class Guessing(val categories: List<WalletApi.Category>, val labelId: String)
+
     fun pick(
         text: String,
         payee: String?,
@@ -82,6 +91,7 @@ object Categorizer {
         walletRules: List<WalletRule>,
         history: List<PastRecord>,
         refused: Set<String> = emptySet(),
+        guessing: Guessing? = null,
     ): CategoryPick? {
         // Categories Wallet has refused (such as Transfer) are skipped at every step, so the next-best evidence wins.
         val key = payee?.let { Merchant.memoryKey(it) }.orEmpty()
@@ -96,7 +106,12 @@ object Categorizer {
         matchWalletRule(text, walletRules.filter { it.categoryId !in refused }, accountId)?.let {
             return CategoryPick(it.categoryId, it.categoryName, it.labelIds, CategorySource.WALLET_RULE)
         }
-        return payee?.let { guess(it, amount > 0, history.filter { h -> h.categoryId !in refused }) }
+        val past = history.filter { h -> h.categoryId !in refused }
+        payee?.let { guess(it, amount > 0, past) }?.let { return it }
+        if (guessing == null || payee.isNullOrBlank()) return null
+        val labels = listOfNotNull(guessing.labelId.ifEmpty { null })
+        return CategoryGuess.pick(payee, amount > 0, past, guessing.categories.filter { it.id !in refused })
+            ?.let { CategoryPick(it.id, it.name, labels, CategorySource.GUESS) }
     }
 
     private val refusedRe = Regex("""category '([^']+)' is a system category""", RegexOption.IGNORE_CASE)

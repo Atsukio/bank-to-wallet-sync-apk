@@ -29,7 +29,14 @@ object WalletApi {
             }
     }
 
-    class Category(val id: String, val label: String)
+    /**
+     * [label] is what pickers show ("Groceries · Food & Drinks"), [name] the category's own name, and
+     * [systemId] Wallet's slug for one of its standard categories ("food_and_drinks__groceries"), empty
+     * for a custom one.
+     */
+    class Category(val id: String, val label: String, val name: String = label, val systemId: String = "")
+
+    class Label(val id: String, val name: String)
 
     /** Creates up to 50 records. `returnData=false` keeps the response small. */
     fun postRecords(token: String, json: String): Resp =
@@ -76,12 +83,30 @@ object WalletApi {
                 val name = c.optString("name")
                 if (name.isEmpty()) continue
                 val group = c.optJSONObject("group")?.optString("name").orEmpty().ifEmpty { c.optString("parentName") }
-                out += Category(c.optString("id"), if (group.isEmpty() || group == name) name else "$name · $group")
+                out += Category(c.optString("id"), if (group.isEmpty() || group == name) name else "$name · $group", name, c.optString("systemId"))
             }
             if (body.isNull("nextOffset") || !body.has("nextOffset")) return out.sortedBy { it.label.lowercase() }
             offset = body.optInt("nextOffset")
         }
         return out.sortedBy { it.label.lowercase() }
+    }
+
+    /** The user's labels that aren't archived, by name. */
+    fun labels(token: String): List<Label> =
+        pages(token, "/v1/api/labels?archived=false&", "labels")
+            .filter { !it.optBoolean("archived") && it.optString("id").isNotEmpty() }
+            .map { Label(it.optString("id"), it.optString("name")) }
+            .sortedBy { it.name.lowercase() }
+
+    /** Makes a label in Wallet (it allows 100 at most) and returns it. */
+    fun createLabel(token: String, name: String): Label {
+        val r = call("POST", "/v1/api/labels", token, JSONObject().put("name", name.take(80)).toString())
+        if (r.code == 401 || r.code == 403) throw IOException("Wallet rejected the token (HTTP ${r.code})")
+        if (r.code !in 200..299) throw IOException(
+            if (r.body.contains("100 labels", ignoreCase = true)) "Wallet already has 100 labels" else "Wallet said HTTP ${r.code}"
+        )
+        val o = JSONObject(r.body).let { it.optJSONObject("label") ?: it }
+        return Label(o.getString("id"), o.optString("name", name))
     }
 
     /** The user's Wallet categorisation rules. Transfer rules (with a target account) are left out. */

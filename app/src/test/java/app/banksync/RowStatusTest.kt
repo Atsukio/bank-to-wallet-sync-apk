@@ -51,6 +51,16 @@ class RowStatusTest {
     }
 
     @Test
+    fun aSentGuessSaysGuessedUntilAChangeIsOnItsWay() {
+        val guess = Rec(1, "com.example.bank", "acc-1", -8.0, "Sample Cafe", null, "2026-10-30T01:00:00Z", Store.SYNCED, 0, null, "c-1", false,
+            categoryName = "Bar, cafe", categorySource = CategorySource.GUESS)
+        assertEquals("Guessed" to Chip.WAIT, pill(guess))
+        val confirming = Rec(1, "com.example.bank", "acc-1", -8.0, "Sample Cafe", null, "2026-10-30T01:00:00Z", Store.SYNCED, 0, null, "c-1", false,
+            categoryName = "Bar, cafe", categorySource = CategorySource.GUESS, patch = "{\"labelIds\":{\"remove\":[\"l-1\"]}}")
+        assertEquals("Updating" to Chip.WAIT, pill(confirming))
+    }
+
+    @Test
     fun failedIsRed() {
         assertEquals("Failed" to Chip.BAD, pill(rec(Store.FAILED, error = "HTTP 500")))
     }

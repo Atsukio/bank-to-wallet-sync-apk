@@ -1,13 +1,13 @@
 # Privacy Policy
 
-_Bank to Wallet (Android app, package `app.banksync`) · last updated 28 November 2026_
+_Bank to Wallet (Android app, package `app.banksync`) · last updated 10 December 2026_
 
 Bank to Wallet reads the transaction notifications from the bank apps you choose and adds them as records in your BudgetBakers Wallet account. This policy explains what the app does with your data. In short: everything stays on your phone, except the transactions it sends to your own Wallet account.
 
 ## What the app reads
 - **Notifications from the bank apps you choose.** With your permission (Android's "notification access"), the app sees notifications as they arrive. It immediately ignores every notification from an app you haven't added under **Bank apps**. From a bank app's alert it reads the text to find the amount, the currency, who was paid or who paid you, the reference and the time.
 - **Your Wallet API token.** You paste it into the app. It is stored on your phone only, encrypted with a key held in the Android Keystore.
-- **Your Wallet data**, fetched from Wallet with your token so the app can pick the right account and category: your accounts, your categories, your record rules (categorisation rules), your categorised records from about the last six months, and your planned payments with their occurrences from about the last two months on (so a transaction that is a planned payment waits for you to mark it paid in Wallet instead of being added twice). Before re-sending a record whose earlier upload got no answer, the app also checks your Wallet records around that time, so nothing is added twice.
+- **Your Wallet data**, fetched from Wallet with your token so the app can pick the right account and category: your accounts, your categories, your record rules (categorisation rules), your categorised records from about the last six months, and your planned payments with their occurrences from about the last two months on (so a transaction that is a planned payment waits for you to mark it paid in Wallet instead of being added twice). Before re-sending a record whose earlier upload got no answer, the app also checks your Wallet records around that time, so nothing is added twice. Your Wallet labels are fetched only while you choose the label for guessed categories in Settings.
 - **The list of apps on your phone that have a launcher icon**, only while you pick a bank app, so you can choose one. It is not stored or sent anywhere, apart from the bank apps you choose.
 
 ## What the app stores on your phone
@@ -22,6 +22,7 @@ The app turns off Android backup and phone-to-phone transfer, so none of this is
 
 ## Where data goes
 - Records are sent **directly from your phone to the official BudgetBakers Wallet REST API** (`https://rest.budgetbakers.com`) over HTTPS, using your own token. Each record contains the Wallet account, amount, date, category and labels, the payee (who you paid, or who sent you money), and a short note with the reference, the original amount for a payment in another currency and, when the alert gives one, the payee's fuller name (you can turn the note off, or change or clear it for a record before it is sent). **Edit in Wallet** sends your changes to a record already there (amount, payee, account, category or note), and they replace what Wallet has. **Remove from Wallet** asks Wallet to delete a record the app sent. When money moves between two of your own accounts, including a Touch 'n Go Cash in to GO+, the record is sent as a Wallet transfer, which also names the other account (or Wallet's id for the record already on it). The full notification text is not sent.
+- When no rule, earlier choice or past record gives a payment a category, the app can guess one from the payee's name, using your past records and a list of common merchants built into the app; the guess is worked out on your phone. A guessed record goes with the label you picked for guesses, and if you ask, the app creates that label in Wallet. Confirming or changing a guess asks Wallet to take the label off that record.
 - **Nothing is sent to the developer or to anyone else.** There is no developer server, no analytics, no crash reporting, no advertising and no tracking. The app makes no network requests except to the Wallet API.
 - BudgetBakers handles your Wallet data under its own privacy policy. This app is not made by, affiliated with or endorsed by BudgetBakers or any bank.
 

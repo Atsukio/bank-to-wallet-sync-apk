@@ -18,9 +18,10 @@ object WalletCache {
 
     /**
      * Bumped when what's kept changes; an older file's categories and history are fetched again.
-     * 2: labels fixed ("false · …"). 3: transfers and the Transfer category left out.
+     * 2: labels fixed ("false · …"). 3: transfers and the Transfer category left out. 4: categories
+     * keep their own name and Wallet's system id, for [CategoryGuess].
      */
-    private const val CATEGORIES_VERSION = 3
+    private const val CATEGORIES_VERSION = 4
 
     /** How often planned payments are fetched; while an alert is held for one, as often as [PLANNED_HELD_AGE]. */
     private const val PLANNED_MAX_AGE = 60 * 60_000L
@@ -77,8 +78,9 @@ object WalletCache {
     fun pick(context: Context, text: String, payee: String?, amount: Double, accountId: String): CategoryPick? {
         val s = Settings(context)
         val d = get(context)
+        val guess = if (s.guessCategories) Categorizer.Guessing(d.categories, s.guessLabelId) else null
         return Categorizer.pick(
-            text, payee, amount, accountId, s.categoryMemory(), s.categoryRules(), d.rules, d.history, s.refusedCategories()
+            text, payee, amount, accountId, s.categoryMemory(), s.categoryRules(), d.rules, d.history, s.refusedCategories(), guess
         )
     }
 
@@ -164,7 +166,9 @@ object WalletCache {
             .put("historyAt", d.historyAt)
             .put("categoriesVersion", CATEGORIES_VERSION)
             .put("categories", JSONArray().apply {
-                d.categories.forEach { put(JSONObject().put("id", it.id).put("label", it.label)) }
+                d.categories.forEach {
+                    put(JSONObject().put("id", it.id).put("label", it.label).put("name", it.name).put("systemId", it.systemId))
+                }
             })
             .put("rules", JSONArray().apply {
                 d.rules.forEach {
@@ -213,7 +217,10 @@ object WalletCache {
                 PastRecord(it.getJSONArray("texts").strings(), it.getString("categoryId"), it.optString("categoryName"), it.getBoolean("income"))
             },
             categories = if (old) emptyList() else
-                o.getJSONArray("categories").objects().map { WalletApi.Category(it.getString("id"), it.getString("label")) },
+                o.getJSONArray("categories").objects().map {
+                    val label = it.getString("label")
+                    WalletApi.Category(it.getString("id"), label, it.optString("name", label), it.optString("systemId"))
+                },
             rulesAt = if (old) 0 else o.optLong("rulesAt"),
             historyAt = if (old) 0 else o.optLong("historyAt"),
             planned = (o.optJSONArray("planned") ?: JSONArray()).objects().map {

@@ -94,6 +94,32 @@ class SentEditTest {
     }
 
     @Test
+    fun aDecidedGuessTakesOnlyItsGuessLabelOff() {
+        val before = SentEdit.Fields(-12.5, "Sample Mart", "cat-guess", "Lunch")
+        val c = SentEdit.changes(before, SentEdit.Fields(-12.5, "Sample Mart", "cat-dining", "Lunch"), listOf("l-guess"))
+        assertEquals("cat-dining", c["categoryId"])
+        val item = SentEdit.item("w-1", JSONObject(c))
+        assertEquals("l-guess", item.getJSONObject("labelIds").getJSONArray("remove").getString(0))
+        assertFalse(item.has("\$clear"))
+        // Picked again by hand, the same category still counts as decided.
+        assertEquals(setOf("labelIds"), SentEdit.changes(before, before, listOf("l-guess")).keys)
+        assertTrue(SentEdit.changes(before, before).isEmpty())
+    }
+
+    @Test
+    fun confirmingAGuessQueuesTheLabelRemovalOverPendingChanges() {
+        fun guess(labels: List<String>, patch: String?, walletId: String? = "w-1") =
+            Rec(1, "com.example.bank", "acc-1", -12.5, "Sample Mart", null, "2026-10-30T01:00:00Z", Store.SYNCED, 0, null, "cat-guess", false,
+                labelIds = labels, categorySource = CategorySource.GUESS, walletId = walletId, patch = patch)
+        val merged = JSONObject(SentEdit.dropLabels(guess(listOf("l-guess"), "{\"note\":\"Lunch\"}"))!!)
+        assertEquals("Lunch", merged.getString("note"))
+        assertEquals("l-guess", merged.getJSONObject("labelIds").getJSONArray("remove").getString(0))
+        assertEquals(null, SentEdit.dropLabels(guess(emptyList(), null)))
+        assertEquals(null, SentEdit.dropLabels(guess(listOf("l-guess"), null, walletId = null)))
+        assertEquals(null, SentEdit.dropLabels(guess(listOf("l-guess"), SentEdit.deletePatch())))
+    }
+
+    @Test
     fun aRemovalIsToldApartFromAChange() {
         assertTrue(SentEdit.deleting(SentEdit.deletePatch()))
         assertFalse(SentEdit.deleting(JSONObject().put("note", "Lunch").toString()))

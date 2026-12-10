@@ -313,6 +313,8 @@ object Dialogs {
                 val changes = SentEdit.changes(
                     SentEdit.Fields(amount, rec.payee, rec.categoryId, rec.noteEdit, rec.account),
                     SentEdit.Fields(signed, payee(), category?.id, note, account),
+                    // A guess the user decided on loses its guess label.
+                    if (rec.categorySource == CategorySource.GUESS && category?.source != CategorySource.GUESS) rec.labelIds else emptyList(),
                 )
                 if (changes.isEmpty()) return@setPositiveButton
                 chooser.commit()
@@ -540,6 +542,7 @@ object Dialogs {
                 CategorySource.WALLET_RULE -> "from your Wallet rules"
                 CategorySource.HISTORY -> "from your past Wallet records"
                 CategorySource.PLANNED -> "from the planned payment in Wallet"
+                CategorySource.GUESS -> "guessed from the merchant's name: check it"
                 else -> "chosen by you"
             }
         }

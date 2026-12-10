@@ -266,6 +266,10 @@
                         layout="@layout/item_link" />
 
                     <include
+                        android:id="@+id/guessRow"
+                        layout="@layout/item_link" />
+
+                    <include
                         android:id="@+id/plannedRow"
                         layout="@layout/item_link" />
                 </LinearLayout>

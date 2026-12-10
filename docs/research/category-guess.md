@@ -1,0 +1,23 @@
+# Guessing a category for a new merchant
+
+Orchestration task, 2026-12-10. Asked: new merchants stay Unknown; follow Wallet's app, which assumes a category without marking it verified. Models: Haiku read the OpenAPI spec (two passes), Sonnet wrote `MerchantList` and its test, the main session (Opus) did the rest and reviewed the list.
+
+## Findings
+
+- Wallet's "not verified" state is `recordState: waitForAssign` ("awaiting categorization"). It is read-only: the API's create and PATCH take only `reconciled`, `cleared`, `uncleared`. So a record from the app can't look like one of Wallet's own suggestions.
+- Labels can be listed, created (100 at most) and taken off one record with PATCH `labelIds: {remove: [...]}`, leaving its other labels. That makes a label the best visible marker.
+- Category `systemId` is an envelope slug such as `food_and_drinks__groceries`; the spec lists no values.
+
+## Owner's choices
+
+Guess from a built-in merchant list and a looser history match; mark guesses with a Wallet label chosen in Settings; send straight away and show "Guessed" on Home, with confirm or change in the sheet.
+
+## Done
+
+`CategoryGuess` (word match on the user's records, then `MerchantList` resolved to a standard category), `CategorySource.GUESS`, the `guessCategories`/`guessLabelId` settings with a label picker that can create one, the "Guessed" pill, "… looks right" (remembers it, removes the label), label removal when Edit in Wallet decides a guess, and guesses replaced by real evidence before upload. Details in [BEHAVIOUR.md](../BEHAVIOUR.md).
+
+## Open
+
+- `StdCategory` names are Wallet's default English names from memory; none confirmed against the app. A wrong name only means that guess finds no category (it also tries the end of `systemId`). Check against Settings › Categories in Wallet.
+- Not tried on a real account: the label PATCH, `POST /labels`, and how many new merchants the list catches.
+- Demo has no guessed row (adding one changes the Play screenshots).

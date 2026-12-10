@@ -1,0 +1,82 @@
+package app.banksync
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+/** All names, ids and amounts are made up. */
+class CategoryGuessTest {
+    private val groceries = WalletApi.Category("c-groc", "Groceries · Food & Drinks", "Groceries", "food_and_drinks__groceries")
+    private val fuel = WalletApi.Category("c-fuel", "Fuel · Vehicle", "Fuel", "vehicle__fuel")
+    private val cafe = WalletApi.Category("c-cafe", "Bar, cafe · Food & Drinks", "Bar, cafe", "food_and_drinks__bar_cafe")
+    private val customFuel = WalletApi.Category("c-mine", "Fuel · Car", "Fuel", "")
+    private val categories = listOf(customFuel, groceries, fuel, cafe)
+
+    private fun past(text: String, id: String, name: String = id, income: Boolean = false) = PastRecord(listOf(text), id, name, income)
+
+    @Test
+    fun standardCategoriesMatchByNameOrSystemIdAndNeverACustomOne() {
+        assertEquals("c-fuel", CategoryGuess.standard("Fuel", categories)?.id)
+        // Renamed by the user, still found by its system id.
+        val renamed = WalletApi.Category("c-food", "Supermarket", "Supermarket", "food_and_drinks__groceries")
+        assertEquals("c-food", CategoryGuess.standard("Groceries", listOf(renamed))?.id)
+        assertEquals("c-cafe", CategoryGuess.standard("Bar, cafe", categories)?.id)
+        assertNull(CategoryGuess.standard("Fuel", listOf(customFuel)))
+    }
+
+    @Test
+    fun aSharedWordTheUsersRecordsAgreeOnWins() {
+        val history = listOf(past("Kopi Sample Lama", "c-cafe"), past("Kopi Example Baru", "c-cafe"), past("Other Shop", "c-x"))
+        assertEquals("c-cafe" to "c-cafe", CategoryGuess.fromWords("KOPI NEW CORNER", false, history))
+    }
+
+    @Test
+    fun oneRecordOrDisagreeingRecordsGiveNoWordGuess() {
+        assertNull(CategoryGuess.fromWords("KOPI NEW CORNER", false, listOf(past("Kopi Sample", "c-cafe"))))
+        val split = listOf(past("Kopi One", "c-cafe"), past("Kopi Two", "c-food"), past("Kopi Three", "c-x"))
+        assertNull(CategoryGuess.fromWords("KOPI NEW CORNER", false, split))
+    }
+
+    @Test
+    fun boilerplateShortWordsAndTheOtherDirectionTeachNothing() {
+        val history = listOf(past("Alpha Enterprise", "c-a"), past("Beta Enterprise", "c-a"), past("Abc Co", "c-b"), past("Abc Ltd", "c-b"))
+        assertNull(CategoryGuess.fromWords("GAMMA ENTERPRISE", false, history))
+        assertNull(CategoryGuess.fromWords("ABC NEW", false, history))
+        assertNull(CategoryGuess.fromWords("KOPI NEW", true, listOf(past("Kopi One", "c-cafe"), past("Kopi Two", "c-cafe"))))
+    }
+
+    @Test
+    fun theUsersRecordsComeBeforeTheBuiltInList() {
+        val history = listOf(past("Shell Sample One", "c-mine", "Fuel"), past("Shell Sample Two", "c-mine", "Fuel"))
+        assertEquals("c-mine", CategoryGuess.pick("SHELL NEW STATION", false, history, categories)?.id)
+        assertEquals("c-fuel", CategoryGuess.pick("SHELL NEW STATION", false, emptyList(), categories)?.id)
+    }
+
+    @Test
+    fun aBuiltInMatchWithoutThatStandardCategoryGivesNothing() {
+        assertNull(CategoryGuess.pick("SHELL NEW STATION", false, emptyList(), listOf(customFuel)))
+        assertNull(CategoryGuess.pick("SAMPLE PERSON NAME", false, emptyList(), categories))
+    }
+
+    @Test
+    fun categorizerGuessesOnlyWhenOnAndAfterRealEvidence() {
+        fun pick(payee: String, guessing: Categorizer.Guessing?, rules: List<WalletRule> = emptyList()) =
+            Categorizer.pick("You paid RM50.00 to $payee", payee, -50.0, "a-1", emptyMap(), emptyList(), rules, emptyList(), emptySet(), guessing)
+        val on = Categorizer.Guessing(categories, "l-guess")
+        assertNull(pick("SHELL NEW STATION", null))
+        val guess = pick("SHELL NEW STATION", on)
+        assertEquals("c-fuel", guess?.id)
+        assertEquals(CategorySource.GUESS, guess?.source)
+        assertEquals(listOf("l-guess"), guess?.labelIds)
+        assertEquals(emptyList<String>(), pick("SHELL NEW STATION", Categorizer.Guessing(categories, ""))?.labelIds)
+        // A Wallet rule is real evidence and beats the guess.
+        val rule = WalletRule(listOf("shell"), "c-mine", "Fuel", emptyList())
+        assertEquals(CategorySource.WALLET_RULE, pick("SHELL NEW STATION", on, listOf(rule))?.source)
+    }
+
+    @Test
+    fun aRefusedCategoryIsNeverGuessed() {
+        val g = Categorizer.Guessing(categories, "")
+        assertNull(Categorizer.pick("x", "SHELL NEW STATION", -5.0, "a-1", emptyMap(), emptyList(), emptyList(), emptyList(), setOf("c-fuel"), g))
+    }
+}

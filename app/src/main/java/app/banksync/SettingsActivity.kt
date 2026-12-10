@@ -135,6 +135,7 @@ class SettingsActivity : LockedActivity() {
 
         link(R.id.walletDataRow, R.drawable.ic_sync, "Learned from Wallet") { refreshWalletData() }
         link(R.id.memoryRow, R.drawable.ic_label, "Remembered choices") { forgetChoices() }
+        link(R.id.guessRow, R.drawable.ic_help, "Guess new merchants") { chooseGuessing() }
         link(R.id.plannedRow, R.drawable.ic_schedule, "Planned payments") { checkPlanned() }
         link(R.id.accessRow, R.drawable.ic_notifications, "Notification access") { Permissions.askAccess(this) }
         link(R.id.batteryRow, R.drawable.ic_battery, "Battery use") { Permissions.openBatterySettings(this) }
@@ -230,6 +231,89 @@ class SettingsActivity : LockedActivity() {
         val n = settings.categoryMemory().size
         linkText(R.id.memoryRow).text =
             if (n == 0) "None yet. Change a transaction's category to teach it." else "$n merchant(s). Tap to forget them."
+        linkText(R.id.guessRow).text = when {
+            !settings.guessCategories -> "Off: a merchant nothing else knows goes to Wallet as Unknown"
+            settings.guessLabelId.isEmpty() -> "On, without a label. Tap to label guesses in Wallet."
+            else -> "On, labelled \"${settings.guessLabelName}\" in Wallet"
+        }
+    }
+
+    /**
+     * Guessing off, on without a label, or on with one of the user's Wallet labels (or a new one), in one
+     * list. The labels are fetched each time, as they're only needed here.
+     */
+    private fun chooseGuessing() {
+        val token = settings.token
+        if (token.isEmpty()) return toast("Connect to Wallet first")
+        linkText(R.id.guessRow).text = "Loading your Wallet labels…"
+        Thread {
+            val labels = runCatching { WalletApi.labels(token) }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                renderCategories()
+                val list = labels.getOrElse { return@runOnUiThread toast("Couldn't load your Wallet labels: ${it.message}") }
+                val items = listOf("Off", "On, without a label") + list.map { "On, labelled \"${it.name}\"" } + "On, with a new label…"
+                val current = when {
+                    !settings.guessCategories -> 0
+                    settings.guessLabelId.isEmpty() -> 1
+                    else -> list.indexOfFirst { it.id == settings.guessLabelId }.let { if (it < 0) -1 else it + 2 }
+                }
+                com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                    .setTitle("Guess new merchants")
+                    .setSingleChoiceItems(items.toTypedArray(), current) { d, i ->
+                        d.dismiss()
+                        when (i) {
+                            0 -> setGuessing(false, null)
+                            1 -> setGuessing(true, null)
+                            items.size - 1 -> newGuessLabel()
+                            else -> setGuessing(true, list[i - 2])
+                        }
+                    }
+                    .setNegativeButton("Cancel", null)
+                    .show()
+            }
+        }.start()
+    }
+
+    private fun setGuessing(on: Boolean, label: WalletApi.Label?) {
+        settings.guessCategories = on
+        if (on) {
+            settings.guessLabelId = label?.id.orEmpty()
+            settings.guessLabelName = label?.name.orEmpty()
+        }
+        renderCategories()
+        toast(SAVED)
+    }
+
+    /** Makes a label in Wallet for guesses, named as the user likes, and uses it. */
+    private fun newGuessLabel() {
+        val token = settings.token
+        val input = EditText(this).apply {
+            setText("Unverified category")
+            setSelection(text.length)
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+        }
+        val box = android.widget.FrameLayout(this).apply {
+            val pad = (20 * resources.displayMetrics.density).toInt()
+            setPadding(pad, pad / 2, pad, 0)
+            addView(input)
+        }
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle("New Wallet label")
+            .setMessage("Guessed records get this label in Wallet. Filter by it there, and take it off once you've checked one.")
+            .setView(box)
+            .setPositiveButton("Create") { _, _ ->
+                val name = input.text.toString().trim().ifEmpty { return@setPositiveButton }
+                Thread {
+                    val made = runCatching { WalletApi.createLabel(token, name) }
+                    runOnUiThread {
+                        if (isFinishing || isDestroyed) return@runOnUiThread
+                        made.onSuccess { setGuessing(true, it) }.onFailure { toast("Couldn't create the label: ${it.message}") }
+                    }
+                }.start()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private fun linkText(row: Int) = findViewById<View>(row).findViewById<TextView>(R.id.linkText)

@@ -111,6 +111,21 @@ class Settings(context: Context) {
         get() = p.getBoolean("askNoCategory", false)
         set(v) = p.edit().putBoolean("askNoCategory", v).apply()
 
+    /** Guess a category for a merchant nothing else knows ([CategoryGuess]), as Wallet's own app does. */
+    var guessCategories: Boolean
+        get() = p.getBoolean("guessCategories", true)
+        set(v) = p.edit().putBoolean("guessCategories", v).apply()
+
+    /** The Wallet label a guessed category is sent with, so it can be found and checked there; "" for none. */
+    var guessLabelId: String
+        get() = p.getString("guessLabelId", "").orEmpty()
+        set(v) = p.edit().putString("guessLabelId", v).apply()
+
+    /** [guessLabelId]'s name, for Settings to show without going online. */
+    var guessLabelName: String
+        get() = p.getString("guessLabelName", "").orEmpty()
+        set(v) = p.edit().putString("guessLabelName", v).apply()
+
     /** Drop Touch 'n Go Cash in alerts. Set by choice when no GO+ account is linked, and can be turned off later. */
     var cashInIgnored: Boolean
         get() = p.getBoolean("cashInIgnored", false)
@@ -337,6 +352,7 @@ class Settings(context: Context) {
                 .put("hideDetails", hideDetails).put("wallpaperColors", wallpaperColors).put("cashInIgnored", cashInIgnored)
                 .put("dismissMoneyPlus", dismissMoneyPlus).put("spayLaterIgnored", spayLaterIgnored)
                 .put("plannedPayments", plannedPayments)
+                .put("guessCategories", guessCategories).put("guessLabelId", guessLabelId).put("guessLabelName", guessLabelName)
         )
         .toString(2)
 
@@ -373,6 +389,9 @@ class Settings(context: Context) {
         dismissMoneyPlus = s.optBoolean("dismissMoneyPlus", dismissMoneyPlus)
         spayLaterIgnored = s.optBoolean("spayLaterIgnored", spayLaterIgnored)
         plannedPayments = s.optBoolean("plannedPayments", plannedPayments)
+        guessCategories = s.optBoolean("guessCategories", guessCategories)
+        guessLabelId = s.optString("guessLabelId", guessLabelId)
+        guessLabelName = s.optString("guessLabelName", guessLabelName)
     }
 
     private fun rulesToJson(list: List<Rule>) = JSONArray().also { arr ->

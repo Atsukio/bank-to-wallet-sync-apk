@@ -145,10 +145,32 @@ class Store private constructor(context: Context, name: String?) : SQLiteOpenHel
         put("labelIds", c?.labelIds?.joinToString(",")); put("categorySource", c?.source)
     }
 
-    /** Sets the category picked by the uploader for a record that had none. */
+    /** Sets the category picked by the uploader for a record that had none, or only a guess; never over the user's choice. */
     fun setCategory(id: Long, c: CategoryPick) {
         val v = ContentValues().apply { putCategory(c) }
-        writableDatabase.update("rec", v, "id=? AND categoryId IS NULL", arrayOf(id.toString()))
+        writableDatabase.update("rec", v, "id=? AND (categoryId IS NULL OR categorySource=?)", arrayOf(id.toString(), CategorySource.GUESS))
+    }
+
+    /**
+     * "Category looks right" on a sent guess: it counts as the user's choice from now on, and when it went with
+     * the guess label, a change taking that label off ([SentEdit.dropLabels]) is queued. Returns false when the
+     * record isn't a sent guess any more.
+     */
+    fun confirmGuess(id: Long): Boolean {
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            val rec = get(id)?.takeIf { it.status == SYNCED && it.categorySource == CategorySource.GUESS } ?: return false
+            val v = ContentValues().apply {
+                put("categorySource", CategorySource.MANUAL); putNull("labelIds")
+                SentEdit.dropLabels(rec)?.let { put("patch", it); putNull("error") }
+            }
+            db.update("rec", v, "id=?", arrayOf(id.toString()))
+            db.setTransactionSuccessful()
+            return true
+        } finally {
+            db.endTransaction()
+        }
     }
 
     /** Drops a category Wallet refused; the record stays queued and gets another pick before it goes. */

@@ -190,10 +190,13 @@ object Uploader {
             val sending = batch.filter { plans[it.id] !== Transfers.Send.Wait }
             if (sending.isEmpty()) return sendEdits(store, s, token)
 
-            // A record captured before the cache had anything to go on gets another try now. Transfers have no category.
+            // A record captured before the cache had anything to go on gets another try now, and a guess may give
+            // way to the user's own rules or records. Transfers have no category.
             val ready = sending.map { rec ->
-                if (rec.id in plans || rec.categoryId != null || rec.amount == null) return@map rec
+                val open = rec.categoryId == null || rec.categorySource == CategorySource.GUESS
+                if (rec.id in plans || !open || rec.amount == null) return@map rec
                 val pick = WalletCache.pick(context, rec.note.orEmpty(), rec.payee, rec.amount, rec.account) ?: return@map rec
+                if (pick.id == rec.categoryId && pick.source == rec.categorySource) return@map rec
                 store.setCategory(rec.id, pick)
                 store.get(rec.id) ?: rec
             }

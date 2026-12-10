@@ -91,6 +91,11 @@ internal fun MainActivity.renderSheet() {
             add(R.drawable.ic_wallet, "Forget my change", "Wallet keeps what it has; this phone keeps showing your change") { dropEdit(src) }
         }
     }
+    // A guessed category: keep it, or change it with Edit in Wallet below.
+    if (src.status == Store.SYNCED && src.categorySource == CategorySource.GUESS && !SentEdit.deleting(src.patch)) {
+        val hint = "Remembers it for this merchant" + if (src.labelIds.isNotEmpty() && src.walletId != null) " and takes the guess label off in Wallet" else ""
+        add(R.drawable.ic_check_circle, "${src.categoryName ?: "Category"} looks right", hint) { confirmGuess(src) }
+    }
     if (SentEdit.editable(src) && !SentEdit.deleting(src.patch)) {
         add(R.drawable.ic_edit, "Edit in Wallet", "Amount, payee, account, category or note. Replaces what Wallet has", close = false) {
             Dialogs.showEditSent(this, src) { refresh() }
@@ -272,6 +277,20 @@ internal fun MainActivity.confirmDeleteSent(r: Rec) {
         .setNegativeButton("Cancel", null)
         .show()
         .danger(DialogInterface.BUTTON_POSITIVE)
+}
+
+/** "… looks right" on a guessed category: it becomes the user's choice, for this merchant from now on too. */
+internal fun MainActivity.confirmGuess(r: Rec) {
+    if (!store.confirmGuess(r.id)) return toast("This record's category was already changed")
+    val queued = store.get(r.id)?.patch
+    if (Demo.active) {
+        // Nothing goes to Wallet in the demo, and demo categories mustn't land in the real memory.
+        queued?.let { store.editDone(r.id, it) }
+    } else {
+        r.categoryId?.let { settings.rememberCategory(r.payee, it, r.categoryName ?: "Category") }
+        if (queued != null) Uploader.schedule(this)
+    }
+    refresh()
 }
 
 /** Sends a change or removal Wallet refused once more. */

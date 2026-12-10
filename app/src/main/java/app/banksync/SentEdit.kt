@@ -26,16 +26,34 @@ object SentEdit {
         else -> "Sent before version 1.4, so this phone doesn't know which Wallet record it is. Change it in the Wallet app."
     }
 
-    /** The fields that differ, by Wallet's name for them; a null value clears that field in Wallet. */
-    fun changes(before: Fields, after: Fields): Map<String, Any?> {
+    /**
+     * The fields that differ, by Wallet's name for them; a null value clears that field in Wallet.
+     * [guessLabels]: the guess labels of a guessed category the user has now decided (changed, or picked
+     * the same one by hand), taken off in Wallet even when nothing else changed.
+     */
+    fun changes(before: Fields, after: Fields, guessLabels: List<String> = emptyList()): Map<String, Any?> {
         val out = LinkedHashMap<String, Any?>()
         fun text(s: String?) = s?.trim()?.takeIf { it.isNotEmpty() }
         if (kotlin.math.abs(after.amount - before.amount) >= 0.005) out["amount"] = after.amount
         if (text(after.payee) != text(before.payee)) out["counterParty"] = text(after.payee)
         if (after.categoryId != before.categoryId) out["categoryId"] = after.categoryId
+        if (guessLabels.isNotEmpty()) out["labelIds"] = labelRemoval(guessLabels)
         if (text(after.note) != text(before.note)) out["note"] = text(after.note)
         if (after.accountId != null && after.accountId != before.accountId) out["accountId"] = after.accountId
         return out
+    }
+
+    /** Wallet's partial label change that takes [ids] off a record and leaves its other labels. */
+    fun labelRemoval(ids: List<String>): JSONObject = JSONObject().put("remove", JSONArray(ids))
+
+    /**
+     * The patch to queue for a confirmed guess [r]: its labels taken off, over any change not sent yet. Null
+     * when there's nothing to take off, Wallet's id isn't known, or the record is being removed anyway.
+     */
+    fun dropLabels(r: Rec): String? {
+        if (r.labelIds.isEmpty() || r.walletId == null || deleting(r.patch)) return null
+        val merged = r.patch?.let { JSONObject(it) } ?: JSONObject()
+        return merged.put("labelIds", labelRemoval(r.labelIds)).toString()
     }
 
     /** The patch that asks Wallet to delete the record. */

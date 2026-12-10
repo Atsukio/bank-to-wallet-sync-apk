@@ -21,7 +21,7 @@ Then `askNoCategory` on holds it as REVIEW; off, it is sent uncategorised and Wa
 - **Wallet keywords were matched as written**, so "grab food" missed "GRABFOOD". Fixed in `fa7fcb7` (also matches ignoring spaces and punctuation, 4+ characters).
 - **A failed categories call threw away the rules fetched just before it.** Fixed in `fa7fcb7`.
 - Open: rules can be an hour old and history 12 hours old at capture time (a refresh happens only inside an upload); the fix dialog guesses with an empty account, so account-scoped Wallet rules can't match there; app rules take the first match but Wallet rules the longest; history errors aren't specific about 401/403.
-- Not done, on purpose: a built-in keyword table or looser word-level history matching, because a wrong category sent to Wallet silently is worse than none. Owner's decision.
+- Not done, on purpose: a built-in keyword table or looser word-level history matching, because a wrong category sent to Wallet silently is worse than none. Owner's decision, revisited on 2026-12-10: both added, sent labelled rather than silently (see [category-guess.md](category-guess.md)).
 
 ## Test coverage gaps
 
