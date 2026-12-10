@@ -90,7 +90,7 @@ object MerchantList {
         add(StdCategory.GROCERIES,
             "lotuss", "jaya grocer", "mydin", "aeon", "aeon big", "giant", "econsave", "99 speedmart", "speedmart",
             "village grocer", "cold storage", "bens independent grocer", "tf value mart", "mercato",
-            "7 eleven", "7eleven", "familymart", "family mart", "kk mart", "kk super mart", "mynews", "pasar",
+            "7 eleven", "7eleven", "familymart", "family mart", "kk mart", "kk super mart", "mynews",
             "pasaraya", "grocer", "grocery", "supermarket", "hypermarket", "minimarket", "mini market",
             "grabmart", "grab mart")
 
@@ -134,7 +134,7 @@ object MerchantList {
 
         add(StdCategory.DRUG_STORE,
             "watsons", "guardian", "caring pharmacy", "big pharmacy", "bigpharmacy", "farmasi", "pharmacy",
-            "aeon wellness", "pharmaniaga", "chemist")
+            "aeon wellness", "pharmaniaga")
 
         add(StdCategory.HEALTH_CARE,
             "klinik", "clinic", "hospital", "poliklinik", "medical centre", "dental", "dentist",
@@ -142,7 +142,7 @@ object MerchantList {
             "physiotherapy")
 
         add(StdCategory.ELECTRONICS,
-            "senheng", "harvey norman", "machines", "samsung", "xiaomi", "huawei", "challenger")
+            "senheng", "harvey norman", "samsung", "xiaomi", "huawei", "challenger")
 
         add(StdCategory.HOME_GARDEN,
             "ikea", "mr diy", "mrdiy", "daiso", "ace hardware", "homepro", "hardware")
@@ -164,7 +164,7 @@ object MerchantList {
             "popular bookstore", "mph", "kinokuniya", "bookstore", "book store", "times bookstore")
 
         add(StdCategory.POSTAL,
-            "pos malaysia", "pos laju", "poslaju", "j t", "jnt", "jt express", "j t express", "dhl", "fedex", "ninja van",
+            "pos malaysia", "pos laju", "poslaju", "jnt", "jt express", "j t express", "dhl", "fedex", "ninja van",
             "ninjavan", "flash express", "spx", "grab express", "grabexpress")
 
         add(StdCategory.INSURANCES,

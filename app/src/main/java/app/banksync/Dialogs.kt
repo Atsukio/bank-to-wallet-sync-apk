@@ -324,6 +324,10 @@ object Dialogs {
                     Toast.makeText(activity, "This record can't be changed from here", Toast.LENGTH_LONG).show()
                     return@setPositiveButton
                 }
+                // A decided guess is evidence again for what's learned from Wallet.
+                if (rec.categorySource == CategorySource.GUESS && category?.source != CategorySource.GUESS && !Demo.active) {
+                    rec.walletId?.let { settings.dropGuessed(listOf(it)) }
+                }
                 if (Demo.active) {
                     // Nothing goes to Wallet in the demo; the change just lands.
                     store.get(rec.id)?.patch?.let { store.editDone(rec.id, it) }

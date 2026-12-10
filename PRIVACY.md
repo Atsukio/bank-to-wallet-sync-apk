@@ -16,7 +16,8 @@ In the app's private storage only:
 - alerts it couldn't understand, until you fix or delete them, or the history period ends;
 - your token (encrypted), the bank apps and the Wallet account each one feeds, your category rules, the categories you chose by hand for particular merchants, and your settings;
 - the time and amount, and nothing else, of up to 20 SPayLater payments you chose to ignore, only so Shopee's repeat of one can be skipped;
-- a copy of the Wallet data listed above, so categories can be picked without going online.
+- a copy of the Wallet data listed above, so categories can be picked without going online;
+- Wallet's ids (nothing else) of up to 500 records sent with a guessed category you haven't checked yet, so a guess is never learned from as if you had chosen it.
 
 The app turns off Android backup and phone-to-phone transfer, so none of this is copied to Google Drive or to a new phone. **Export settings** writes a file you choose; it never includes your token. Uninstalling the app deletes everything.
 

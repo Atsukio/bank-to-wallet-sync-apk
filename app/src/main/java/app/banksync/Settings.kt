@@ -121,6 +121,25 @@ class Settings(context: Context) {
         get() = p.getString("guessLabelId", "").orEmpty()
         set(v) = p.edit().putString("guessLabelId", v).apply()
 
+    /** Whether the user chose the guess label (or none) themselves, so the sheet stops pointing to the setting. */
+    var guessLabelChosen: Boolean
+        get() = p.getBoolean("guessLabelChosen", false)
+        set(v) = p.edit().putBoolean("guessLabelChosen", v).apply()
+
+    /**
+     * Wallet's ids of records sent with a guessed category the user hasn't confirmed or changed, newest last,
+     * up to [MAX_GUESSED]. Kept after the rows leave this phone, so history never learns from a guess.
+     */
+    fun guessedIds(): List<String> = p.getString("guessedIds", "").orEmpty().split(',').filter { it.isNotEmpty() }
+
+    fun addGuessed(id: String) = saveGuessed((guessedIds() - id + id).takeLast(MAX_GUESSED))
+
+    fun dropGuessed(ids: Collection<String>) {
+        if (ids.isNotEmpty()) saveGuessed(guessedIds() - ids.toSet())
+    }
+
+    private fun saveGuessed(list: List<String>) = p.edit().putString("guessedIds", list.joinToString(",")).apply()
+
     /** [guessLabelId]'s name, for Settings to show without going online. */
     var guessLabelName: String
         get() = p.getString("guessLabelName", "").orEmpty()
@@ -353,6 +372,7 @@ class Settings(context: Context) {
                 .put("dismissMoneyPlus", dismissMoneyPlus).put("spayLaterIgnored", spayLaterIgnored)
                 .put("plannedPayments", plannedPayments)
                 .put("guessCategories", guessCategories).put("guessLabelId", guessLabelId).put("guessLabelName", guessLabelName)
+                .put("guessLabelChosen", guessLabelChosen)
         )
         .toString(2)
 
@@ -392,6 +412,7 @@ class Settings(context: Context) {
         guessCategories = s.optBoolean("guessCategories", guessCategories)
         guessLabelId = s.optString("guessLabelId", guessLabelId)
         guessLabelName = s.optString("guessLabelName", guessLabelName)
+        guessLabelChosen = s.optBoolean("guessLabelChosen", guessLabelChosen)
     }
 
     private fun rulesToJson(list: List<Rule>) = JSONArray().also { arr ->
@@ -461,6 +482,7 @@ class Settings(context: Context) {
 
     private companion object {
         const val ALIAS = "wallet_token"
+        const val MAX_GUESSED = 500
         const val TRANSFORM = "AES/GCM/NoPadding"
 
         // Settings and the listener service share one process, so a plain cache is enough.

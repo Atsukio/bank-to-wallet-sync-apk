@@ -244,7 +244,10 @@ object Uploader {
     private fun synced(store: Store, s: Settings, rec: Rec, item: JSONObject?, plan: Transfers.Send?) {
         // A transfer has no note of its own to edit later.
         val note = if (plan != null) null else noteFor(rec, s, s.rules().associate { it.accountId to it.accountCurrency }).orEmpty()
-        store.markSynced(rec.id, item?.optString("id")?.takeIf { it.isNotEmpty() }, note)
+        val walletId = item?.optString("id")?.takeIf { it.isNotEmpty() }
+        store.markSynced(rec.id, walletId, note)
+        // Remembered past this row's life on the phone, so history never learns the guess as fact.
+        if (walletId != null && rec.categorySource == CategorySource.GUESS) s.addGuessed(walletId)
         if (plan is Transfers.Send.New && plan.partnerId != null) {
             store.markSynced(plan.partnerId, item?.optString("createdMirrorRecordId")?.takeIf { it.isNotEmpty() })
         }
@@ -270,6 +273,8 @@ object Uploader {
         }
         val retry = ArrayList<Long>()
         val failed = HashMap<String, MutableList<Long>>()
+        // Read once: the first refusal below clears the setting, and the rest of the batch needs rescuing too.
+        val guessLabel = s.guessLabelId
         batch.forEachIndexed { i, rec ->
             val item = items[i]
             when {
@@ -286,10 +291,11 @@ object Uploader {
                 }
                 // The guess label was deleted or archived in Wallet: stop using it rather than lose the
                 // record, which goes again without it. Settings then shows guesses as unlabelled.
-                s.guessLabelId.isNotEmpty() && s.guessLabelId in rec.labelIds &&
+                guessLabel.isNotEmpty() && guessLabel in rec.labelIds &&
                     CategoryGuess.labelRefused(item.opt("error")?.toString()) -> {
                     s.guessLabelId = ""
                     s.guessLabelName = ""
+                    s.guessLabelChosen = false // a guessed record's sheet offers to pick another
                     store.dropLabels(rec.id)
                 }
                 else -> failed.getOrPut(item.opt("error")?.toString()?.take(200) ?: "Rejected") { ArrayList() }.add(rec.id)

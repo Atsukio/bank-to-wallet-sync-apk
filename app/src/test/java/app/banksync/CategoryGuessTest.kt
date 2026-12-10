@@ -26,13 +26,15 @@ class CategoryGuessTest {
 
     @Test
     fun aSharedWordTheUsersRecordsAgreeOnWins() {
-        val history = listOf(past("Kopi Sample Lama", "c-cafe"), past("Kopi Example Baru", "c-cafe"), past("Other Shop", "c-x"))
+        val history = listOf(
+            past("Kopi Sample Lama", "c-cafe"), past("Kopi Example Baru", "c-cafe"), past("Kopi Demo Jaya", "c-cafe"), past("Other Shop", "c-x"),
+        )
         assertEquals("c-cafe" to "c-cafe", CategoryGuess.fromWords("KOPI NEW CORNER", false, history))
     }
 
     @Test
-    fun oneRecordOrDisagreeingRecordsGiveNoWordGuess() {
-        assertNull(CategoryGuess.fromWords("KOPI NEW CORNER", false, listOf(past("Kopi Sample", "c-cafe"))))
+    fun fewOrDisagreeingRecordsGiveNoWordGuess() {
+        assertNull(CategoryGuess.fromWords("KOPI NEW CORNER", false, listOf(past("Kopi Sample", "c-cafe"), past("Kopi Example", "c-cafe"))))
         val split = listOf(past("Kopi One", "c-cafe"), past("Kopi Two", "c-food"), past("Kopi Three", "c-x"))
         assertNull(CategoryGuess.fromWords("KOPI NEW CORNER", false, split))
     }
@@ -42,12 +44,26 @@ class CategoryGuessTest {
         val history = listOf(past("Alpha Enterprise", "c-a"), past("Beta Enterprise", "c-a"), past("Abc Co", "c-b"), past("Abc Ltd", "c-b"))
         assertNull(CategoryGuess.fromWords("GAMMA ENTERPRISE", false, history))
         assertNull(CategoryGuess.fromWords("ABC NEW", false, history))
-        assertNull(CategoryGuess.fromWords("KOPI NEW", true, listOf(past("Kopi One", "c-cafe"), past("Kopi Two", "c-cafe"))))
+        val kopi = listOf(past("Kopi One", "c-cafe"), past("Kopi Two", "c-cafe"), past("Kopi Three", "c-cafe"))
+        assertNull(CategoryGuess.fromWords("KOPI NEW", true, kopi))
+    }
+
+    @Test
+    fun aSharedFirstNameIsNoEvidence() {
+        val people = listOf(past("Ahmad Sample", "c-gift"), past("Ahmad Example", "c-gift"), past("Ahmad Demo", "c-gift"))
+        assertNull(CategoryGuess.fromWords("AHMAD NEW STORE", false, people))
+    }
+
+    @Test
+    fun initialsAndPlaceNamesDontMisfire() {
+        assertNull(MerchantList.match("LIM J T", false))
+        assertEquals(StdCategory.PUBLIC_TRANSPORT, MerchantList.match("PASAR SENI LRT", false))
+        assertNull(MerchantList.match("SAMPLE VENDING MACHINES", false))
     }
 
     @Test
     fun theUsersRecordsComeBeforeTheBuiltInList() {
-        val history = listOf(past("Shell Sample One", "c-mine", "Fuel"), past("Shell Sample Two", "c-mine", "Fuel"))
+        val history = listOf(past("Shell Sample One", "c-mine", "Fuel"), past("Shell Sample Two", "c-mine", "Fuel"), past("Shell Demo", "c-mine", "Fuel"))
         assertEquals("c-mine", CategoryGuess.pick("SHELL NEW STATION", false, history, categories)?.id)
         assertEquals("c-fuel", CategoryGuess.pick("SHELL NEW STATION", false, emptyList(), categories)?.id)
     }
@@ -85,7 +101,11 @@ class CategoryGuessTest {
     @Test
     fun labelErrorsAreToldApart() {
         assertEquals(true, CategoryGuess.labelRefused("Label 'l-1' not found"))
-        assertEquals(true, CategoryGuess.labelRefused("{\"field\":\"labelIds\",\"message\":\"invalid\"}"))
+        assertEquals(true, CategoryGuess.labelRefused("Unknown label id l-1"))
+        assertEquals(true, CategoryGuess.labelRefused("label l-1 is archived"))
+        // A body Wallet won't take is a real refusal, not a label that's gone.
+        assertEquals(false, CategoryGuess.labelRefused("labelIds must be an array"))
+        assertEquals(false, CategoryGuess.labelRefused("{\"field\":\"labelIds\",\"message\":\"invalid\"}"))
         assertEquals(false, CategoryGuess.labelRefused("category 'c-1' is a system category"))
         assertEquals(false, CategoryGuess.labelRefused(null))
     }

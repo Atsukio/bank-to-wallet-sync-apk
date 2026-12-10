@@ -60,9 +60,9 @@ object WalletCache {
                 d = d.copy(categories = WalletApi.categories(token), rulesAt = now)
             }
             if (force || now - d.historyAt > HISTORY_MAX_AGE) {
-                // Open guesses aren't evidence: by Wallet id while this phone has them, and by label after.
-                val guesses = Store.get(context).guesses().mapNotNull { it.walletId }.toSet()
-                val history = WalletApi.categorisedHistory(token, skipIds = guesses, skipLabel = Settings(context).guessLabelId)
+                // Open guesses aren't evidence: by Wallet id, kept after the rows leave the phone, and by label.
+                val s = Settings(context)
+                val history = WalletApi.categorisedHistory(token, skipIds = openGuesses(context, s), skipLabel = s.guessLabelId)
                 d = d.copy(history = history, historyAt = now)
             }
             save(context, d.withPlannedOf(get(context)))
@@ -72,6 +72,17 @@ object WalletCache {
             if (d !== loaded) save(context, d.withPlannedOf(get(context))) // keep whatever part did arrive
             false
         }
+    }
+
+    /**
+     * Wallet ids of guesses nobody has decided: those remembered at sending, plus the phone's own guessed
+     * rows, less any row on the phone the user has since confirmed or changed.
+     */
+    private fun openGuesses(context: Context, s: Settings): Set<String> {
+        val store = Store.get(context)
+        val open = store.guessWalletIds()
+        val decided = store.walletIds() - open
+        return (s.guessedIds().toSet() + open) - decided
     }
 
     /** Planned payments are fetched on their own, maybe while the rest was loading: the newest copy stays. */

@@ -96,7 +96,7 @@ internal fun MainActivity.renderSheet() {
         val hint = "Remembers it for this merchant" + if (src.labelIds.isNotEmpty() && src.walletId != null) " and takes the guess label off in Wallet" else ""
         add(R.drawable.ic_check_circle, "${src.categoryName ?: "Category"} looks right", hint) { confirmGuess(src) }
         // Without a label, guesses can't be told apart in Wallet itself; say where to set one.
-        if (settings.guessLabelId.isEmpty() && !Demo.active) {
+        if (settings.guessLabelId.isEmpty() && !settings.guessLabelChosen && !Demo.active) {
             add(R.drawable.ic_label, "Label guesses in Wallet…", "Settings › Categories › Guess new merchants") { openSettings() }
         }
     }
@@ -302,6 +302,7 @@ private fun MainActivity.confirmGuesses(recs: List<Rec>): Int {
             patch?.let { store.editDone(r.id, it) }
         } else {
             r.categoryId?.let { settings.rememberCategory(r.payee, it, r.categoryName ?: "Category") }
+            r.walletId?.let { settings.dropGuessed(listOf(it)) }
             queued = queued || patch != null
         }
     }

@@ -160,10 +160,14 @@ class Store private constructor(context: Context, name: String?) : SQLiteOpenHel
         val db = writableDatabase
         db.beginTransaction()
         try {
-            val rec = get(id)?.takeIf { it.status == SYNCED && it.categorySource == CategorySource.GUESS } ?: return false
+            val rec = get(id)?.takeIf {
+                it.status == SYNCED && it.categorySource == CategorySource.GUESS && !SentEdit.deleting(it.patch)
+            } ?: return false
             val v = ContentValues().apply {
                 put("categorySource", CategorySource.MANUAL); putNull("labelIds")
-                SentEdit.dropLabels(rec)?.let { put("patch", it); putNull("error") }
+                // Joins an earlier change Wallet refused without sending it again unasked: the row still says
+                // "Wallet refused", and Try again sends both.
+                SentEdit.dropLabels(rec)?.let { put("patch", it); if (rec.error == null) putNull("error") }
             }
             db.update("rec", v, "id=?", arrayOf(id.toString()))
             db.setTransactionSuccessful()
@@ -203,8 +207,15 @@ class Store private constructor(context: Context, name: String?) : SQLiteOpenHel
 
     fun recent(limit: Int): List<Rec> = query(null, "id DESC", limit)
 
-    /** Sent records whose category is still a guess, newest first ([confirmGuess]). */
-    fun guesses(): List<Rec> = query("status=$SYNCED AND categorySource='${CategorySource.GUESS}'", "id DESC", 100)
+    /** Sent records whose category is still a guess, newest first ([confirmGuess]); not one being removed from Wallet. */
+    fun guesses(): List<Rec> =
+        query("status=$SYNCED AND categorySource='${CategorySource.GUESS}'", "id DESC", 200).filterNot { SentEdit.deleting(it.patch) }
+
+    /** Wallet ids of every sent record here whose category is still a guess. */
+    fun guessWalletIds(): Set<String> =
+        readableDatabase.rawQuery(
+            "SELECT walletId FROM rec WHERE walletId IS NOT NULL AND categorySource=?", arrayOf(CategorySource.GUESS)
+        ).use { c -> buildSet { while (c.moveToNext()) add(c.getString(0)) } }
 
     fun get(id: Long): Rec? = query("id=$id", "id", 1).firstOrNull()
 

@@ -30,16 +30,16 @@ object CategoryGuess {
 
     /**
      * (category id, name) from past records of the same type sharing a word of [payee] with it: a word of
-     * 4+ letters that isn't company boilerplate or a common part of a person's name, found whole in at
-     * least 2 records, two thirds of which have the same category. Of several such words, the one with the
-     * most agreeing records wins.
+     * 4+ letters that isn't company boilerplate, payment wording or a common part of a person's name, found
+     * whole in at least [MIN_RECORDS] records, two thirds of which have the same category. Of several such
+     * words, the one with the most agreeing records wins.
      */
     fun fromWords(payee: String, income: Boolean, history: List<PastRecord>): Pair<String, String>? {
         val pool = history.filter { it.income == income }.map { it to it.texts.flatMap(::words).toSet() }
         var best: Triple<String, String, Int>? = null
         for (w in words(payee).filter { it.length >= 4 && it !in GENERIC }.distinct()) {
             val hits = pool.filter { w in it.second }.map { it.first }
-            if (hits.size < 2) continue
+            if (hits.size < MIN_RECORDS) continue
             val (id, n) = hits.groupingBy { it.categoryId }.eachCount().maxBy { it.value }
             if (n * 3 < hits.size * 2) continue
             if (best == null || n > best.third) best = Triple(id, hits.first { it.categoryId == id }.categoryName, n)
@@ -51,15 +51,28 @@ object CategoryGuess {
     fun missing(categories: List<WalletApi.Category>): List<String> =
         StdCategory.entries.map { it.walletName }.filter { standard(it, categories) == null }
 
-    /** Whether a Wallet error for one record is about a label (one deleted or archived since it was chosen). */
-    fun labelRefused(error: String?): Boolean = error != null && Regex("\\blabel", RegexOption.IGNORE_CASE).containsMatchIn(error)
+    /**
+     * Whether a Wallet error for one record says a label isn't there any more (deleted or archived since it
+     * was chosen). Any other label error, such as a body Wallet won't take, is a real refusal.
+     */
+    fun labelRefused(error: String?): Boolean = error != null && LABEL_GONE.containsMatchIn(error)
+
+    private const val GONE = "not found|no longer|archived|deleted|does ?n[o']?t exist|unknown|no such"
+    private val LABEL_GONE = Regex("label.{0,60}?($GONE)|($GONE).{0,40}?label", RegexOption.IGNORE_CASE)
 
     private fun words(s: String) = s.lowercase().split(Regex("[^a-z]+")).filter { it.isNotEmpty() }
 
     private fun norm(s: String) = s.lowercase().replace(Regex("[^a-z0-9]"), "")
 
+    /** Fewer agreeing records than this could be chance: two people who share a first name, say. */
+    private const val MIN_RECORDS = 3
+
     /** Words in many unrelated payees: company forms, places, payment wording, parts of people's names. */
     private val GENERIC = setOf(
+        "bank", "cash", "money", "wallet", "ewallet", "topup", "reload", "bill", "bills", "transaction", "fund",
+        "funds", "ahmad", "ahmed", "nurul", "noor", "hassan", "hasan", "ismail", "ibrahim", "aziz", "rahman",
+        "rahim", "hamid", "abdullah", "yusof", "yusuf", "osman", "othman", "kumar", "devi", "wong",
+        "chan", "chong", "cheng", "leong", "liew", "ling", "siew", "teoh", "chin", "yong",
         "berhad", "enterprise", "enterprises", "trading", "store", "stores", "shop", "mart", "services", "service",
         "resources", "holdings", "group", "malaysia", "kuala", "lumpur", "selangor", "johor", "penang", "jaya",
         "taman", "bandar", "centre", "center", "mall", "plaza", "city", "company", "international", "global",
