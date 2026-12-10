@@ -102,9 +102,16 @@ object WalletApi {
     fun createLabel(token: String, name: String): Label {
         val r = call("POST", "/v1/api/labels", token, JSONObject().put("name", name.take(80)).toString())
         if (r.code == 401 || r.code == 403) throw IOException("Wallet rejected the token (HTTP ${r.code})")
-        if (r.code !in 200..299) throw IOException(
-            if (r.body.contains("100 labels", ignoreCase = true)) "Wallet already has 100 labels" else "Wallet said HTTP ${r.code}"
-        )
+        if (r.code !in 200..299) {
+            val said = runCatching { JSONObject(r.body).let { it.optString("message").ifEmpty { it.optString("error") } } }.getOrNull()
+            throw IOException(
+                when {
+                    r.body.contains("100 labels", ignoreCase = true) -> "Wallet already has 100 labels"
+                    !said.isNullOrBlank() -> "HTTP ${r.code}, ${said.take(160)}"
+                    else -> "HTTP ${r.code}"
+                }
+            )
+        }
         val o = JSONObject(r.body).let { it.optJSONObject("label") ?: it }
         return Label(o.getString("id"), o.optString("name", name))
     }

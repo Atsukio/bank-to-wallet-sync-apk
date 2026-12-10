@@ -19,7 +19,7 @@ When a bank app on your phone shows a notification such as "You spent RM 12.30 a
 FEATURES
 • Only reads the bank apps you choose; every other notification is ignored and never stored.
 • Each bank app (or each card, by its last four digits) feeds the Wallet account you pick, with a default account for alerts that don't say which.
-• Categories from your own Wallet rules, your past records and the choices you've made before.
+• Categories from your own Wallet rules, your past records and the choices you've made before. For a shop it has never seen, it guesses from the name, labels the record in Wallet so you can check it, and learns from your answer.
 • Transfers between your own accounts become one Wallet transfer, not an expense and an income. Touch 'n Go Cash ins to GO+ too.
 • Nothing is lost offline: records wait on your phone and send themselves when you're back online, optionally on Wi-Fi only.
 • No duplicates: repeated alerts are recognised, and an upload that got no answer is checked against Wallet before it is sent again. A transaction that matches a planned payment in Wallet waits until you mark that paid there, instead of going in twice.

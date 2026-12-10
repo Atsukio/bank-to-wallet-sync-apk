@@ -236,14 +236,17 @@ class SettingsActivity : LockedActivity() {
             settings.guessLabelId.isEmpty() -> "On, without a label. Tap to label guesses in Wallet."
             else -> "On, labelled \"${settings.guessLabelName}\" in Wallet"
         }
-        linkText(R.id.guessRow).text = if (!settings.guessCategories || d.categories.isEmpty()) state else {
-            // Which of Wallet's standard categories the built-in list can use on this account.
+        // Which of Wallet's standard categories the built-in list can use on this account.
+        val found = if (!settings.guessCategories || d.categories.isEmpty()) "" else {
             val missing = CategoryGuess.missing(d.categories)
             val all = StdCategory.entries.size
-            state + "\nFinds ${all - missing.size} of $all standard categories" +
+            "\nFinds ${all - missing.size} of $all standard categories" +
                 if (missing.isEmpty()) "" else ". Not found: " + missing.take(4).joinToString("; ") +
                     if (missing.size > 4) " and ${missing.size - 4} more" else ""
         }
+        // What Wallet last said against the label, word for word, so it can be acted on.
+        val problem = settings.guessLabelProblem.takeIf { it.isNotEmpty() && settings.guessCategories }?.let { "\nWallet: $it" }.orEmpty()
+        linkText(R.id.guessRow).text = state + found + problem
     }
 
     /**
@@ -286,6 +289,7 @@ class SettingsActivity : LockedActivity() {
     private fun setGuessing(on: Boolean, label: WalletApi.Label?) {
         settings.guessCategories = on
         settings.guessLabelChosen = true
+        settings.guessLabelProblem = ""
         if (on) {
             settings.guessLabelId = label?.id.orEmpty()
             settings.guessLabelName = label?.name.orEmpty()
@@ -317,7 +321,11 @@ class SettingsActivity : LockedActivity() {
                     val made = runCatching { WalletApi.createLabel(token, name) }
                     runOnUiThread {
                         if (isFinishing || isDestroyed) return@runOnUiThread
-                        made.onSuccess { setGuessing(true, it) }.onFailure { toast("Couldn't create the label: ${it.message}") }
+                        made.onSuccess { setGuessing(true, it) }.onFailure {
+                            settings.guessLabelProblem = "Creating \"$name\" failed: ${it.message}"
+                            renderCategories()
+                            toast("Couldn't create the label: ${it.message}")
+                        }
                     }
                 }.start()
             }

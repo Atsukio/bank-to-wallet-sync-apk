@@ -121,6 +121,14 @@ class Settings(context: Context) {
         get() = p.getString("guessLabelId", "").orEmpty()
         set(v) = p.edit().putString("guessLabelId", v).apply()
 
+    /**
+     * The last thing Wallet said against the guess label (creating it, sending with it, taking it off), for
+     * Settings to show until the user picks a label again; "" when nothing went wrong. No record details.
+     */
+    var guessLabelProblem: String
+        get() = p.getString("guessLabelProblem", "").orEmpty()
+        set(v) = p.edit().putString("guessLabelProblem", v).apply()
+
     /** Whether the user chose the guess label (or none) themselves, so the sheet stops pointing to the setting. */
     var guessLabelChosen: Boolean
         get() = p.getBoolean("guessLabelChosen", false)

@@ -35,6 +35,7 @@ try {
     Tap-Text "Review and change"; Shot "3-approve.png"
     Open-Demo; Tap-Text "Sample Bank: RM30.00"; Tap-Text "Fix"; Shot "4-not-understood.png"
     Open-Demo; Tap-Text "Sample Grocer"; Shot "6-sent.png"
+    Open-Demo; Tap-Text "Corner Cafe"; Shot "7-guessed.png"
 
     Adb shell cmd uimode night yes | Out-Null
     Write-Host "Dark:"

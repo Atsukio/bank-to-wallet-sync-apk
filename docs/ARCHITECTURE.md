@@ -15,6 +15,7 @@ Single module `app/`. Kotlin, **Android Views with Material Components 1.12 (Mat
 | `Transfers.kt` | Matches two halves of a transfer (same amount the other way, other linked account, same currency, within 5 min); `plan` decides how each half is sent. |
 | `Store.kt` | SQLite `queue.db` (version 8). Statuses `PENDING`, `SYNCED`, `FAILED`, `UNPARSED`, `REVIEW`, `PLANNED` (never uploaded; `paidInWallet` closes it, `unplan` lets it go; `planId`/`planDue`/`planName`). `noteEdit` (user's note; null follows the alert, blank sends none), `walletId`, `pairId`, `transferTo`, `patch` (queued Edit in Wallet changes, or `SentEdit.DELETE` for Remove from Wallet; a refused one keeps its reason in `error` and isn't sent until `retryEdit` or a new edit). `get` is the real queue; screens use `shown` (the demo queue while `Demo` runs). |
 | `Uploader.kt` | JobScheduler job: network constraint, batches of 50, backoff, `uncertain` check via `WalletApi.recordExists` (Wallet has no duplicate protection), transfers per `Transfers.plan` (`pairingMode` `existing`/`new`, never a category). Then `sendEdits`: PATCH or DELETE `/records`, 10 a request, safe to resend; "not found" on a removal counts as done. `hold`/`release`: uploads pause while a record sheet is open, for the batch delay from the last tap (0 = no pause). |
+| `UploadOutcome.kt` | Pure: what Wallet's per-item answer means for a new record (`Sent`, `Retry`, `Unpair`, `RefuseCategory`, `DropGuessLabel`, `Failed`) or a queued edit (`Done`, `Later`, `Refused`), and `results` (answers by `inputIndex`). `Uploader` applies them. |
 | `WalletApi.kt` | `HttpURLConnection` client: records (post, patch, delete), accounts, categories, record rules, history, `recordExists`. |
 | `Notifier.kt` / `ReviewReceiver` / `Summary.kt` | Channels: alerts (token, failed, one counting "not understood"), "ask before sending" with Send/Discard, a silent "picked up" per capture (Change, Don't send; becomes "Sent to Wallet"), the opt-in 9 pm summary (one inexact non-waking alarm). Private on the lock screen; event-driven only. |
 | `Settings.kt` | SharedPreferences wrapper: encrypted token, rules, category rules, `categoryMemory`, every option; `exportJson`/`importJson`. |
@@ -39,7 +40,7 @@ Single module `app/`. Kotlin, **Android Views with Material Components 1.12 (Mat
 
 ## Pure, unit-tested
 
-JUnit 4 in `app/src/test/`, made-up data: `Parser`, `Rules`, `Categorizer`, `CategoryGuess`, `MerchantList`, `CategorySearch`, `Transfers`, `SentEdit` (Edit in Wallet diff and request items), `NeedsAction`, `RowStatus`, `Days`, `Summary`, `Changelog` (release notes shipped in the app; "What's new" once after an update), `Demo`.
+JUnit 4 in `app/src/test/`, made-up data: `Parser`, `Rules`, `Categorizer`, `CategoryGuess`, `MerchantList`, `UploadOutcome`, `CategorySearch`, `Transfers`, `SentEdit` (Edit in Wallet diff and request items), `NeedsAction`, `RowStatus`, `Days`, `Summary`, `Changelog` (release notes shipped in the app; "What's new" once after an update), `Demo`.
 
 ## Elsewhere
 

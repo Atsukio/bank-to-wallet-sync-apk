@@ -43,7 +43,8 @@ object Demo {
         Alert("demo.bank", "You've received RM2,500.00 from Example Company. Ref SAL1026", 60 * 30, Store.SYNCED, "demo-salary", CategorySource.WALLET_RULE),
         Alert("demo.card", "You spent RM45.80 at Sample Grocer", 60 * 22, Store.SYNCED, "demo-groceries"),
         Alert("demo.bank", "You sent RM900.00 to Sample Person. Ref RENT1026", 60 * 20, Store.SYNCED, "demo-rent", CategorySource.REMEMBERED),
-        Alert("demo.card", "You spent RM12.30 at Corner Cafe", 60 * 6, Store.SYNCED, "demo-food"),
+        // A merchant nothing knew: its category is a guess, to show "Guessed" and its "looks right" action.
+        Alert("demo.card", "You spent RM12.30 at Corner Cafe", 60 * 6, Store.SYNCED, "demo-food", CategorySource.GUESS),
         Alert("demo.bank", "You paid RM120.00 to Sample Internet. Ref NET1101", 60 * 3, Store.PLANNED, "demo-bills", CategorySource.WALLET_RULE, plan = "Home internet"),
         Alert("demo.card", "You spent RM28.00 at City Ride", 95, Store.PENDING, "demo-transport", CategorySource.APP_RULE),
         Alert("demo.bank", "You paid RM89.90 to Sample Electric. Ref BILL7781", 50, Store.REVIEW, "demo-bills", CategorySource.WALLET_RULE),

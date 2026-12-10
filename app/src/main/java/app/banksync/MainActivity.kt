@@ -499,7 +499,10 @@ class MainActivity : LockedActivity() {
         val battery = !Demo.active && Permissions.accessEnabled(this) && !Permissions.batteryExempt(this)
         val notifications = !Demo.active && (settings.reviewMode || settings.alertsOn || settings.capturedOn) && !Notifier.canPost(this)
         val token = !Demo.active && settings.token.isNotEmpty() && !settings.tokenVerified && !settings.authError
-        val key = "$battery|$notifications|$token"
+        // Guesses went out unmarked and no label has been chosen: offer one, once (any choice in Settings ends it).
+        val guesses = if (Demo.active || !settings.guessCategories || settings.guessLabelChosen || settings.guessLabelId.isNotEmpty()) 0
+            else store.guesses().size
+        val key = "$battery|$notifications|$token|${guesses > 0}"
         if (checksKey != null && checksKey != key) animateLayout(list.parent as ViewGroup)
         checksKey = key
         list.removeAllViews()
@@ -528,6 +531,12 @@ class MainActivity : LockedActivity() {
         }
         if (token) {
             add(R.drawable.ic_wallet, "Wallet token not checked", "Check it works before transactions arrive.", "Check") {
+                openSettings()
+            }
+        }
+        if (guesses > 0) {
+            val what = if (guesses == 1) "1 record has" else "$guesses records have"
+            add(R.drawable.ic_label, "Label guessed categories?", "$what a guessed category. A Wallet label lets you find and check them there, or choose none.", "Choose") {
                 openSettings()
             }
         }

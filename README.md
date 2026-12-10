@@ -18,7 +18,7 @@ Sibling of the [Chrome extension](https://github.com/Atsukio/bank-to-wallet-sync
 ## What it does
 - Reads only the bank apps you link; every other notification is ignored and never stored.
 - Sends each app (or each card, by its last four digits) to the Wallet account you pick.
-- Picks categories from your Wallet rules, your past records and choices you've made before.
+- Picks categories from your Wallet rules, your past records and choices you've made before, and guesses one for a new shop from its name, labelled in Wallet so you can check it.
 - Turns transfers between your own accounts into one Wallet transfer.
 - Works offline: records wait on the phone and send themselves later, never twice.
 - Holds a transaction that matches a Wallet planned payment until you mark it paid there.

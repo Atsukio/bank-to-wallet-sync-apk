@@ -9,7 +9,6 @@ import android.content.Context
 import android.util.Log
 import org.json.JSONArray
 import org.json.JSONObject
-import org.json.JSONTokener
 import java.io.IOException
 
 object Uploader {
@@ -215,7 +214,7 @@ object Uploader {
                 200 -> {
                     s.authError = false
                     s.tokenVerified = true
-                    val items = parseResults(resp.body, ready.size)
+                    val items = UploadOutcome.results(resp.body, ready.size)
                     ready.forEachIndexed { i, rec -> synced(store, s, rec, items?.get(i), plans[rec.id]) }
                 }
                 207, 400 -> {
@@ -265,7 +264,7 @@ object Uploader {
 
     /** Applies a mixed result. Returns the ids worth retrying. */
     private fun perItem(store: Store, s: Settings, batch: List<Rec>, resp: WalletApi.Resp, plans: Map<Long, Transfers.Send>): List<Long> {
-        val items = parseResults(resp.body, batch.size)
+        val items = UploadOutcome.results(resp.body, batch.size)
         if (items == null) {
             // Cannot tell which rows were created; retrying could duplicate them.
             store.markFailed(batch.map { it.id }, "Mixed result from Wallet: check the app")
@@ -276,58 +275,33 @@ object Uploader {
         // Read once: the first refusal below clears the setting, and the rest of the batch needs rescuing too.
         val guessLabel = s.guessLabelId
         batch.forEachIndexed { i, rec ->
-            val item = items[i]
-            when {
-                item == null -> failed.getOrPut("No result returned for this record") { ArrayList() }.add(rec.id)
-                item.optBoolean("success") -> synced(store, s, rec, item, plans[rec.id])
-                isTransient(item) -> retry += rec.id
-                // Wallet wouldn't pair it (the other side changed in Wallet, say): send it as a normal record next pass.
-                rec.id in plans -> store.unpair(rec.id)
-                // Wallet's Transfer category can't go on a normal record. Never use it again, and leave
-                // the record queued: the next pass picks another category (or none) and sends it.
-                refused(item) != null -> {
-                    s.refuseCategory(refused(item)!!)
+            when (val o = UploadOutcome.record(items[i], rec.id in plans, rec.labelIds, guessLabel)) {
+                UploadOutcome.Record.Sent -> synced(store, s, rec, items[i], plans[rec.id])
+                UploadOutcome.Record.Retry -> retry += rec.id
+                UploadOutcome.Record.Unpair -> store.unpair(rec.id)
+                // Never used again; the record stays queued and the next pass picks another category (or none).
+                is UploadOutcome.Record.RefuseCategory -> {
+                    s.refuseCategory(o.categoryId)
                     store.clearCategory(rec.id)
                 }
-                // The guess label was deleted or archived in Wallet: stop using it rather than lose the
-                // record, which goes again without it. Settings then shows guesses as unlabelled.
-                guessLabel.isNotEmpty() && guessLabel in rec.labelIds &&
-                    CategoryGuess.labelRefused(item.opt("error")?.toString()) -> {
-                    s.guessLabelId = ""
-                    s.guessLabelName = ""
-                    s.guessLabelChosen = false // a guessed record's sheet offers to pick another
+                // Stop using the label rather than lose the record, which goes again without it. Settings
+                // shows guesses as unlabelled, with Wallet's words, and a guessed record's sheet offers another.
+                is UploadOutcome.Record.DropGuessLabel -> {
+                    if (s.guessLabelId.isNotEmpty()) {
+                        s.guessLabelProblem = "\"${s.guessLabelName}\" stopped working: ${o.error.take(160)}"
+                        s.guessLabelId = ""
+                        s.guessLabelName = ""
+                        s.guessLabelChosen = false
+                    }
                     store.dropLabels(rec.id)
                 }
-                else -> failed.getOrPut(item.opt("error")?.toString()?.take(200) ?: "Rejected") { ArrayList() }.add(rec.id)
+                is UploadOutcome.Record.Failed -> failed.getOrPut(o.message) { ArrayList() }.add(rec.id)
             }
         }
         failed.forEach { (msg, ids) -> store.markFailed(ids, msg) }
         return retry
     }
 
-    private fun parseResults(body: String, n: Int): Array<JSONObject?>? {
-        val v = try { JSONTokener(body).nextValue() } catch (e: Exception) { return null }
-        val arr = when (v) {
-            is JSONArray -> v
-            is JSONObject -> v.optJSONArray("results") ?: v.keys().asSequence().map { v.opt(it) }.filterIsInstance<JSONArray>().firstOrNull()
-            else -> null
-        } ?: return null
-        val out = arrayOfNulls<JSONObject>(n)
-        for (k in 0 until arr.length()) {
-            val o = arr.optJSONObject(k) ?: continue
-            val idx = if (o.has("inputIndex")) o.optInt("inputIndex") else k
-            if (idx in 0 until n) out[idx] = o
-        }
-        return out
-    }
-
-    private fun refused(item: JSONObject): String? = item.opt("error")?.toString()?.let { Categorizer.refusedCategory(it) }
-
-    private fun isTransient(item: JSONObject): Boolean = item.optString("errorType") == "server_error" || when (val e = item.opt("error")) {
-        is JSONObject -> e.optInt("status", e.optInt("code", 0)) >= 500
-        is String -> e.contains("server", true) || e.contains("timeout", true)
-        else -> false
-    }
 
     /** The note Wallet gets: one the user wrote replaces the built one, and blank means they cleared it. */
     private fun noteFor(r: Rec, s: Settings, currencies: Map<String, String>): String? =
@@ -363,19 +337,16 @@ object Uploader {
                 when (resp.code) {
                     200, 207, 400 -> {
                         s.authError = false
-                        val items = parseResults(resp.body, group.size)
+                        val items = UploadOutcome.results(resp.body, group.size)
                         group.forEachIndexed { i, r ->
-                            val item = items?.get(i)
-                            val error = item?.opt("error")?.toString()
-                            when {
-                                // No answer we can read, or a server hiccup: it goes again after the backoff.
-                                item == null || isTransient(item) -> {}
-                                // Already gone from Wallet is what a removal wanted.
-                                // So is a label taken off that Wallet no longer has (deleted since).
-                                item.optBoolean("success") || (delete && SentEdit.gone(error)) ||
-                                    (!delete && SentEdit.labelsOnly(r.patch) && CategoryGuess.labelRefused(error)) ->
-                                    if (delete) store.delete(r.id) else store.editDone(r.id, r.patch!!)
-                                else -> store.editFailed(r.id, r.patch!!, "$refused: " + (error?.take(200) ?: "rejected"))
+                            when (val o = UploadOutcome.edit(items?.get(i), delete, r.patch)) {
+                                UploadOutcome.Edit.Later -> {}
+                                UploadOutcome.Edit.Done -> if (delete) store.delete(r.id) else store.editDone(r.id, r.patch!!)
+                                is UploadOutcome.Edit.Refused -> {
+                                    store.editFailed(r.id, r.patch!!, "$refused: " + (o.error?.take(200) ?: "rejected"))
+                                    // Taking a guess label off failed: Settings shows Wallet's words, to see what it wants.
+                                    if (SentEdit.labelsOnly(r.patch)) s.guessLabelProblem = "Taking the label off was refused: ${o.error?.take(160) ?: "no reason given"}"
+                                }
                             }
                         }
                         if (group.any { r -> store.get(r.id)?.let { it.patch == r.patch && it.error == null } == true }) return Result.Retry
