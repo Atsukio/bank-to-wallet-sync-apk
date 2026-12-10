@@ -16,6 +16,10 @@ Guess from a built-in merchant list and a looser history match; mark guesses wit
 
 `CategoryGuess` (word match on the user's records, then `MerchantList` resolved to a standard category), `CategorySource.GUESS`, the `guessCategories`/`guessLabelId` settings with a label picker that can create one, the "Guessed" pill, "… looks right" (remembers it, removes the label), label removal when Edit in Wallet decides a guess, and guesses replaced by real evidence before upload. Details in [BEHAVIOUR.md](../BEHAVIOUR.md).
 
+## Review (Sonnet, read-only, same day)
+
+Fixed in `46b678e`: a refused guess label only rescued the first record of a batch; any error mentioning "label" counted as the label being gone; unchecked guesses became history once their rows were purged (now `Settings.guessedIds`); two people sharing a first name could steer a word guess (now 3 records and a name list); confirming touched records being removed and resent refused edits; a few misfiring keywords. Left: "Forget my change" on a refused label removal leaves the label in Wallet.
+
 ## Open
 
 - `StdCategory` names are Wallet's default English names from memory; none confirmed against the app. A wrong name only means that guess finds no category (it also tries the end of `systemId`). Check against Settings › Categories in Wallet.
