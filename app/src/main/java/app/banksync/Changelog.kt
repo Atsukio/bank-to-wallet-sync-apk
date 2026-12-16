@@ -13,6 +13,15 @@ class Release(val code: Int, val name: String, val date: String, val changes: Li
 object Changelog {
     val releases = listOf(
         Release(
+            18, "1.9", "16 Dec 2026",
+            listOf(
+                "Guessed categories: a shop that no rule, earlier choice or past record knows now gets a category guessed from its name, such as \"Restoran\", \"Bengkel\" or \"Dobi\", well-known shops and your own past records. It shows as Guessed on the home screen.",
+                "Tap a guessed record to confirm it (\"… looks right\") or change it. Your answer is remembered for that shop. ⋮ › Check guessed categories lists them all, with All look right to confirm the rest at once.",
+                "Guesses can go to Wallet with a label you choose, so you can find and check them there too. Pick or create one in Settings › Categories › Guess new merchants, where guessing can also be turned off. Confirming or changing a guess takes the label off.",
+                "A guess is never learned from as if you had chosen it, and if the label is deleted in Wallet, records still go through without it.",
+            )
+        ),
+        Release(
             17, "1.8.2", "28 Nov 2026",
             listOf(
                 "Copy items that need you: in the ⋮ menu, copy the items that couldn't be read, are waiting for approval or failed, ready to paste into a chat. Digits, merchant names and links are hidden unless you choose Full details.",

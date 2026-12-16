@@ -110,7 +110,16 @@ To retake them, run `.\tools\screenshots.ps1` from the repo root (about a minute
 ## Release
 1. Build the bundle: `.\gradlew.bat bundleRelease` (with `keystore.properties` in place), output `app/build/outputs/bundle/release/app-release.aab`.
 2. First upload: **Test and release › Testing › Closed testing**, create a track, add testers, upload the `.aab`, add release notes (the latest `Changelog` entry), roll out.
-3. Release notes for 1.8.2 (Play's limit is 500 characters):
+3. Release notes for 1.9 (Play's limit is 500 characters):
+
+```
+• Guessed categories: a shop the app has never seen gets a category guessed from its name and your past records, shown as Guessed
+• Tap one to confirm or change it; your answer is remembered. ⋮ › Check guessed categories does them all at once
+• Optional Wallet label for guesses, set in Settings › Categories › Guess new merchants, so you can check them in Wallet too
+• A deleted label no longer stops records being sent
+```
+
+Release notes for 1.8.2:
 
 ```
 • New in the ⋮ menu: Copy items that need you (masked by default) and Discard not understood
