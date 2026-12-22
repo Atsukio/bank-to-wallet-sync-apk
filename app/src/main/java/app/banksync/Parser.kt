@@ -158,6 +158,14 @@ object Parser {
         """\bunsuccessful\b|\bdeclined\b|\b(?:transfer|payment|transaction) (?:is |was |has )?failed\b|\bfailed (?:transfer|payment|transaction)\b"""
     )
 
+    /**
+     * Approval prompts: "Tap to confirm card payment Confirm card payment of RM10.00 to Sample Shop?" asks the
+     * user to approve; the money hasn't moved, and the bank's own alert follows if it does.
+     */
+    private val promptRe = Regex(
+        """\btap to (?:confirm|approve)\b|\b(?:confirm|approve|authori[sz]e) (?:your |this |the |a )?(?:card |online )?(?:payment|transaction|purchase)\b"""
+    )
+
     /** Wording that only ads, offers and reminders use; a transaction alert reports what happened. */
     private val noticeRe = Regex(
         listOf(
@@ -179,6 +187,8 @@ object Parser {
             """\b(?:temporary|daily|transaction|transfer) limits?\b""", """\blimit of (?:rm|myr)\s?\d""", """\bannouncement\b""",
             // Unsuccessful transfers and declined transactions: money didn't move.
             failedRe.pattern,
+            // Approval prompts: nothing has been paid yet.
+            promptRe.pattern,
         ).joinToString("|"),
     )
 
@@ -225,7 +235,7 @@ object Parser {
         val amount = m.groupValues[2].replace(",", "").toDoubleOrNull() ?: return null
         if (amount == 0.0) return null
         val lower = text.lowercase()
-        if (failedRe.containsMatchIn(lower)) return null
+        if (failedRe.containsMatchIn(lower) || promptRe.containsMatchIn(lower)) return null
         val credit = creditRe.find(lower)?.range?.first
         val debit = listOfNotNull(debitRe.find(lower)?.range?.first, outgoingRe.find(lower)?.range?.first).minOrNull()
         val income = when {
@@ -237,7 +247,7 @@ object Parser {
         // "to you" / "from you" names the user, not the other party, a candidate that swallowed an
         // amount ("to Mobile/ID RM 10") isn't a name either, and nor is a masked number ("to *****").
         // The name right after the amount is the other party ("... of RM10.00 to Sample Shop?"); looked for
-        // first because a prompt such as "Tap to confirm card payment" has an earlier "to" that isn't.
+        // first because a heading such as "Tap to view card payment" has an earlier "to" that isn't.
         val payee = (senderRe.find(text) ?: afterAmountRe.find(text) ?: payeeRe.find(text))?.groupValues?.get(1)
             ?.replace(phoneTailRe, "")?.trim()?.trimEnd('?', '!')?.trim()?.take(100)
             ?.takeIf {

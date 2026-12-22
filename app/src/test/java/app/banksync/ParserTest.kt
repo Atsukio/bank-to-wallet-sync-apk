@@ -351,10 +351,22 @@ class ParserTest {
     }
 
     @Test
-    fun aConfirmationPromptNamesTheShopNotTheWordConfirm() {
-        val p = Parser.parse("Tap to confirm card payment Confirm card payment of RM10.00 to SAMPLE SHOP DP?")!!
+    fun theNameAfterTheAmountBeatsAnEarlierTo() {
+        val p = Parser.parse("Tap to view card payment Card payment of RM10.00 to SAMPLE SHOP DP.")!!
         assertEquals(-10.0, p.amount, 0.0)
         assertEquals("SAMPLE SHOP DP", p.payee)
+    }
+
+    @Test
+    fun approvalPromptsAreNoticesNotPayments() {
+        listOf(
+            "Tap to confirm card payment Confirm card payment of RM10.00 to SAMPLE SHOP DP?",
+            "Sample Bank Approve this transaction of RM25.00 at Sample Shop in the app.",
+            "Sample Bank Authorise your online purchase of RM12.50 at Sample Store.",
+        ).forEach {
+            assertTrue(it, Parser.isNotice(it))
+            assertNull(it, Parser.parse(it))
+        }
     }
 
     @Test
