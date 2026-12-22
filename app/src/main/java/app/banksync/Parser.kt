@@ -175,6 +175,8 @@ object Parser {
             """\bgroup (?:expense|members?)\b""", """\bsee your share\b""",
             // App update prompts; their version numbers look like cents.
             """\bapp (?:security|version)\b""", """\bupdate now\b""", """\blatest version\b""",
+            // Limit changes and bank-wide announcements: "a temporary limit of RM10,000 per transaction will apply".
+            """\b(?:temporary|daily|transaction|transfer) limits?\b""", """\blimit of (?:rm|myr)\s?\d""", """\bannouncement\b""",
             // Unsuccessful transfers and declined transactions: money didn't move.
             failedRe.pattern,
         ).joinToString("|"),

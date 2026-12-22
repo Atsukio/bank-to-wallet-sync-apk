@@ -343,6 +343,10 @@ class ParserTest {
             "Sample Card RM 35.00 payment declined at Sample Shop.",
             // A reward campaign: "cashback" and an amount, but nothing was paid or received.
             "Sample Bank Payday Rewards Are Live This week, complete 2 FPX transactions (RM20 each), approve it in the app, and win RM5 cashback",
+            // A limit change announced to every customer: an amount, but nothing moved.
+            "Temporary Transaction Limit for Selected Services Following the Sample Council's (SC) announcement, a temporary limit " +
+                "of RM10,000 per transaction will apply across all banks and financial institutions in Malaysia, effective 1 January 2027.",
+            "Sample Bank Your daily transfer limit is now RM5,000.00.",
         ).forEach { assertTrue(it, Parser.isNotice(it)) }
     }
 
