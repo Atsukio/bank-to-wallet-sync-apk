@@ -80,7 +80,8 @@ internal fun MainActivity.describe(r: Rec, partner: Rec?, hide: Boolean): Look {
             // An account no bank app is linked to is named from what Wallet last told us, else looked up once.
             val there = accounts[r.transferTo] ?: settings.accountName(r.transferTo)
             if (there == null) resolveAccountNames()
-            "${accounts[r.account] ?: "This account"} → ${there ?: "another account"}"
+            val here = accounts[r.account] ?: "This account"
+            if (income) "${there ?: "another account"} → $here" else "$here → ${there ?: "another account"}"
         }
         r.pairId != null -> {
             // Wallet files a transfer itself; say where the money moved instead.

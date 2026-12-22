@@ -217,8 +217,16 @@ object Dialogs {
         val amount = main.amount ?: 0.0
         if (transfer) {
             val into = partner?.let { if ((rec.amount ?: 0.0) > 0) rec else it }
-            add("From", account(main.account) ?: "Account no longer linked")
-            add("To", account(into?.account ?: main.transferTo) ?: "Another Wallet account")
+            val here = account(main.account)
+            val there = account(into?.account ?: main.transferTo)
+            // A received amount the user set as a transfer has no partner here: the other account is the source.
+            if (partner == null && amount > 0) {
+                add("From", there ?: "Another Wallet account")
+                add("To", here ?: "Account no longer linked")
+            } else {
+                add("From", here ?: "Account no longer linked")
+                add("To", there ?: "Another Wallet account")
+            }
         } else {
             add("Account", account(main.account) ?: "No longer linked")
         }
@@ -377,12 +385,14 @@ object Dialogs {
         val noteField = view.findViewById<EditText>(R.id.recordNote)
         noteField.setText(rec.noteEdit ?: autoNote)
 
-        // Money out can be turned into a transfer to another Wallet account; Wallet files that itself, so no category.
+        // Money out can be turned into a transfer to another Wallet account, money in into one from another;
+        // Wallet files that itself, so no category.
         var transferTo: String? = rec.transferTo
-        val canTransfer = amount < 0 && rec.pairId == null
+        val canTransfer = rec.pairId == null
         if (canTransfer) {
-            val layout = view.findViewById<View>(R.id.transferLayout)
+            val layout = view.findViewById<TextInputLayout>(R.id.transferLayout)
             val field = view.findViewById<AutoCompleteTextView>(R.id.recordTransfer)
+            layout.hint = if (amount > 0) "Transfer from" else "Transfer to"
             layout.visibility = View.VISIBLE
             val notTransfer = "Not a transfer"
             var choices: List<Target> = targets.filter { it.id != rec.account }
