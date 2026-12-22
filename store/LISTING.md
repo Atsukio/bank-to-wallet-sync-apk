@@ -110,7 +110,14 @@ To retake them, run `.\tools\screenshots.ps1` from the repo root (about a minute
 ## Release
 1. Build the bundle: `.\gradlew.bat bundleRelease` (with `keystore.properties` in place), output `app/build/outputs/bundle/release/app-release.aab`.
 2. First upload: **Test and release › Testing › Closed testing**, create a track, add testers, upload the `.aab`, add release notes (the latest `Changelog` entry), roll out.
-3. Release notes for 1.9 (Play's limit is 500 characters):
+3. Release notes for 1.9.1 (Play's limit is 500 characters):
+
+```
+• Payment approval prompts such as "Tap to confirm card payment" are no longer added as payments, so a repeated prompt no longer makes a second record
+• Bank notices about transaction limits and announcements are ignored instead of showing as "Couldn't read"
+```
+
+Release notes for 1.9:
 
 ```
 • Guessed categories: a shop the app has never seen gets a category guessed from its name and your past records, shown as Guessed
