@@ -15,6 +15,7 @@ object Changelog {
         Release(
             19, "1.9.1", "22 Dec 2026",
             listOf(
+                "Money you received can now be set as a transfer too. When you review a waiting record, pick \"Transfer from\" and the account it came from, and Wallet files it as a transfer instead of income.",
                 "Payment approval prompts, such as \"Tap to confirm card payment\", are no longer added as payments: approving isn't paying, and a repeated prompt made a second record. The bank's own payment alert is still added.",
                 "Bank notices about transaction limits and other announcements are ignored instead of being kept as \"Couldn't read\".",
             )

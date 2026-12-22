@@ -113,6 +113,7 @@ To retake them, run `.\tools\screenshots.ps1` from the repo root (about a minute
 3. Release notes for 1.9.1 (Play's limit is 500 characters):
 
 ```
+• Money you received can now be set as a transfer too: when reviewing a waiting record, pick "Transfer from" and the account it came from
 • Payment approval prompts such as "Tap to confirm card payment" are no longer added as payments, so a repeated prompt no longer makes a second record
 • Bank notices about transaction limits and announcements are ignored instead of showing as "Couldn't read"
 ```
