@@ -200,6 +200,17 @@ class ParserTest {
     }
 
     @Test
+    fun shopeePayLinkedMerchantPayment() {
+        val p = Parser.parse(
+            "Successful Payment to Sample Shop A payment of RM12.34 has been paid to your linked merchant, Sample Shop. Tap for details."
+        )
+        assertNotNull(p)
+        assertEquals(-12.34, p!!.amount, 0.0)
+        assertEquals("Sample Shop", p.payee)
+        assertEquals("MYR", p.currency)
+    }
+
+    @Test
     fun shopeePayTransferOutToAMaskedNameHasNoPayee() {
         val p = Parser.parse(
             "Send Money via DuitNow Transfer Successful Your RM5.00 transfer to ***** via DuitNow is successful."

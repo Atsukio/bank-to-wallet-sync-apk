@@ -67,6 +67,9 @@ object Parser {
         RegexOption.IGNORE_CASE
     )
 
+    /** ShopeePay: "... has been paid to your linked merchant, Sample Shop. Tap for details." names the payee last. */
+    private val linkedMerchantRe = Regex("""\blinked merchant,?\s+((?:[^.,\n]|\.(?=\S))+)""", RegexOption.IGNORE_CASE)
+
     /** Card merchants often end with a phone number and country ("GOOGLE PLAY 650-2530000 US"). */
     private val phoneTailRe = Regex("""\s+\+?\d[0-9 \-]{6,}.*""")
 
@@ -248,7 +251,7 @@ object Parser {
         // amount ("to Mobile/ID RM 10") isn't a name either, and nor is a masked number ("to *****").
         // The name right after the amount is the other party ("... of RM10.00 to Sample Shop?"); looked for
         // first because a heading such as "Tap to view card payment" has an earlier "to" that isn't.
-        val payee = (senderRe.find(text) ?: afterAmountRe.find(text) ?: payeeRe.find(text))?.groupValues?.get(1)
+        val payee = (senderRe.find(text) ?: afterAmountRe.find(text) ?: linkedMerchantRe.find(text) ?: payeeRe.find(text))?.groupValues?.get(1)
             ?.replace(phoneTailRe, "")?.trim()?.trimEnd('?', '!')?.trim()?.take(100)
             ?.takeIf {
                 it.isNotEmpty() && !it.equals("you", ignoreCase = true) && amountRe.find(it) == null && "**" !in it
