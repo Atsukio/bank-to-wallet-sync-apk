@@ -241,8 +241,7 @@ class SettingsActivity : LockedActivity() {
             val missing = CategoryGuess.missing(d.categories)
             val all = StdCategory.entries.size
             "\nFinds ${all - missing.size} of $all standard categories" +
-                if (missing.isEmpty()) "" else ". Not found: " + missing.take(4).joinToString("; ") +
-                    if (missing.size > 4) " and ${missing.size - 4} more" else ""
+                if (missing.isEmpty()) "" else ". Not found: " + missing.joinToString("; ")
         }
         // What Wallet last said against the label, word for word, so it can be acted on.
         val problem = settings.guessLabelProblem.takeIf { it.isNotEmpty() && settings.guessCategories }?.let { "\nWallet: $it" }.orEmpty()

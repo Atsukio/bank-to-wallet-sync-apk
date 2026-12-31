@@ -211,6 +211,10 @@ class Store private constructor(context: Context, name: String?) : SQLiteOpenHel
     fun guesses(): List<Rec> =
         query("status=$SYNCED AND categorySource='${CategorySource.GUESS}'", "id DESC", 200).filterNot { SentEdit.deleting(it.patch) }
 
+    /** Sent records with no category, newest first, that could still get one ([Recheck]). */
+    fun uncategorised(): List<Rec> =
+        query("status=$SYNCED AND categoryId IS NULL AND walletId IS NOT NULL AND patch IS NULL", "id DESC", 200).filter(Recheck::open)
+
     /** Wallet ids of every sent record here whose category is still a guess. */
     fun guessWalletIds(): Set<String> =
         readableDatabase.rawQuery(

@@ -103,6 +103,10 @@ object Demo {
         store.markSynced(r.id, "demo-${r.id}", note.orEmpty())
     }
 
+    /** What the demo suggests for a sent record with no category, never from the user's real Wallet data. */
+    fun suggestion(): CategoryPick = categories.first { it.id == "demo-shopping" }
+        .let { CategoryPick(it.id, it.label, emptyList(), CategorySource.GUESS) }
+
     /** The bank-app rules the screens should show: the demo's while it runs, otherwise the user's. */
     fun rules(settings: Settings): List<Rule> = if (active) rules else settings.rules()
 }

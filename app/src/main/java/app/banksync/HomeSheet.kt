@@ -322,8 +322,7 @@ internal fun MainActivity.checkGuesses() {
     if (list.isEmpty()) return toast("No guessed categories to check")
     val hide = settings.hideDetails
     val rows = list.map { r ->
-        val who = if (hide) (if ((r.amount ?: 0.0) > 0) "Money in" else "Payment") else r.payee?.takeIf { it.isNotBlank() } ?: "Payment"
-        "$who → ${r.categoryName ?: "Category"}"
+        (if (hide) hiddenName(r) else shownName(r)) + " → ${r.categoryName ?: "Category"}"
     }
     MaterialAlertDialogBuilder(this)
         .setTitle("Guessed categories")
@@ -336,6 +335,69 @@ internal fun MainActivity.checkGuesses() {
         .setNegativeButton("Close", null)
         .show()
 }
+
+/**
+ * The menu's "Categorise unknown records": looks again at sent records that went without a category. Wallet is
+ * asked first which are still uncategorised there, so one the user has sorted out in Wallet isn't touched.
+ */
+internal fun MainActivity.recheckUnknown() {
+    val recs = store.uncategorised()
+    if (recs.isEmpty()) return toast("No unknown records to categorise")
+    if (Demo.active) return offerCategories(recs.map { Recheck.Suggestion(it, Demo.suggestion()) })
+    val token = settings.token
+    if (token.isEmpty()) return toast("Connect to Wallet first")
+    toast("Checking Wallet…")
+    Thread {
+        val found = runCatching {
+            WalletCache.refresh(this, token)
+            // A day's slack, in case the user moved a record's date in Wallet.
+            val since = recs.minOf { java.time.Instant.parse(it.date) }.minusSeconds(86_400)
+            val unknown = WalletApi.uncategorisedIds(token, since)
+            // The alert's text is gone once sent; the payee and the note Wallet got are what's left to go on.
+            Recheck.suggest(recs, unknown) { r ->
+                WalletCache.pick(this, listOfNotNull(r.payee, r.noteEdit).joinToString(" "), r.payee, r.amount ?: 0.0, r.account)
+            }
+        }
+        runOnUiThread {
+            if (isFinishing || isDestroyed) return@runOnUiThread
+            found.onSuccess {
+                if (it.isEmpty()) toast("No category found for any of them, or they already have one in Wallet") else offerCategories(it)
+            }.onFailure { toast("Couldn't check Wallet: ${it.message}") }
+        }
+    }.start()
+}
+
+/** Lists [found] with everything ticked; what stays ticked is set here and changed in Wallet. */
+private fun MainActivity.offerCategories(found: List<Recheck.Suggestion>) {
+    val hide = settings.hideDetails
+    val rows = found.map { (if (hide) hiddenName(it.rec) else shownName(it.rec)) + " → ${it.pick.name}" }
+    val ticked = BooleanArray(found.size) { true }
+    MaterialAlertDialogBuilder(this)
+        .setTitle("Use these categories?")
+        .setMultiChoiceItems(rows.toTypedArray(), ticked) { _, i, on -> ticked[i] = on }
+        .setPositiveButton("Use ticked") { _, _ ->
+            val n = found.filterIndexed { i, _ -> ticked[i] }.count { useCategory(it) }
+            if (n > 0 && !Demo.active) Uploader.schedule(this)
+            refresh()
+            toast(if (n == 1) "1 record categorised" else "$n records categorised")
+        }
+        .setNegativeButton("Cancel", null)
+        .show()
+}
+
+/** Queues one accepted suggestion as an Edit in Wallet; false when the record changed meanwhile. */
+private fun MainActivity.useCategory(s: Recheck.Suggestion): Boolean {
+    val r = store.get(s.rec.id)?.takeIf(Recheck::open) ?: return false
+    val pick = Recheck.accepted(s.pick)
+    if (!store.editSent(r.id, r.amount ?: return false, r.payee, pick, r.noteEdit, r.account, mapOf("categoryId" to pick.id))) return false
+    if (Demo.active) store.get(r.id)?.patch?.let { store.editDone(r.id, it) }
+    else if (s.pick.source == CategorySource.GUESS) settings.rememberCategory(r.payee, pick.id, pick.name)
+    return true
+}
+
+private fun shownName(r: Rec) = r.payee?.takeIf { it.isNotBlank() } ?: hiddenName(r)
+
+private fun hiddenName(r: Rec) = if ((r.amount ?: 0.0) > 0) "Money in" else "Payment"
 
 /** Sends a change or removal Wallet refused once more. */
 internal fun MainActivity.retryEdit(r: Rec) {

@@ -119,6 +119,7 @@ class MainActivity : LockedActivity() {
                     R.id.menuScan -> scan()
                     R.id.menuPlanned -> checkAllPlanned()
                     R.id.menuGuesses -> checkGuesses()
+                    R.id.menuUnknown -> recheckUnknown()
                     R.id.menuCopyAttention -> copyAttention()
                     R.id.menuHide -> {
                         settings.hideDetails = !settings.hideDetails
@@ -318,6 +319,11 @@ class MainActivity : LockedActivity() {
             findItem(R.id.menuGuesses)?.apply {
                 isVisible = guesses > 0
                 title = "Check guessed categories ($guesses)"
+            }
+            val unknown = store.uncategorised().size
+            findItem(R.id.menuUnknown)?.apply {
+                isVisible = unknown > 0
+                title = "Categorise unknown records ($unknown)"
             }
             findItem(R.id.menuCopyAttention)?.isVisible = c[Store.UNPARSED] + c[Store.REVIEW] + c[Store.FAILED] > 0
             findItem(R.id.menuDiscardUnparsed)?.isVisible = c[Store.UNPARSED] > 0

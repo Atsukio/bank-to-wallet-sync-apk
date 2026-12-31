@@ -172,6 +172,11 @@ object WalletApi {
         return out
     }
 
+    /** Ids of the records dated from [since] on that have no category in Wallet, up to 1000. */
+    fun uncategorisedIds(token: String, since: Instant): Set<String> =
+        pages(token, "/v1/api/records?categoryId=unknown&recordDate=gte.$since&", "records")
+            .filter(Recheck::uncategorised).map { it.optString("id") }.filter { it.isNotEmpty() }.toSet()
+
     /** A record's label ids, whether Wallet sends `labels` as objects or ids, or `labelIds`. */
     private fun labelIdsOf(rec: JSONObject): Set<String> {
         val arr = rec.optJSONArray("labels") ?: rec.optJSONArray("labelIds") ?: return emptySet()

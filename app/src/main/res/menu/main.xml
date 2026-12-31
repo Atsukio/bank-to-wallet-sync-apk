@@ -21,6 +21,10 @@
         android:title="Check guessed categories"
         app:showAsAction="never" />
     <item
+        android:id="@+id/menuUnknown"
+        android:title="Categorise unknown records"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/menuCopyAttention"
         android:title="Copy items that need you"
         app:showAsAction="never" />
