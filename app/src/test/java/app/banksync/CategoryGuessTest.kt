@@ -145,6 +145,8 @@ class CategoryGuessTest {
     fun aHiddenCategoryFallsBackToARelatedOne() {
         assertEquals("c-health", guess("SAMPLE PHARMACY-ABCD KUCHING", health, groceries))
         assertEquals("c-cafe", guess("RESTORAN SAMPLE", cafe, groceries))
+        // Taxes hidden: never the Taxi category.
+        assertNull(guess("CUKAI TANAH SAMPLE", WalletApi.Category("c-taxi", "Taxi", "Taxi", "transportation__taxi")))
         assertNull(guess("SAMPLE PHARMACY", WalletApi.Category("c-mine", "Pharmacy", "Pharmacy", ""), groceries))
     }
 

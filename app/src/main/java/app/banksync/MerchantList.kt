@@ -38,6 +38,16 @@ enum class StdCategory(val walletName: String, val income: Boolean = false) {
     POSTAL("Postal services"),
     CULTURE_EVENTS("Culture, sport events"),
     WELLNESS_BEAUTY("Wellness, beauty"),
+    ALCOHOL_TOBACCO("Alcohol, tobacco"),
+    CHARITY("Charity, gifts"),
+    HOBBIES("Hobbies"),
+    LOTTERY("Lottery, gambling"),
+    RENT("Rent"),
+    HOME_REPAIRS("Maintenance, repairs"),
+    RENTALS("Rentals"),
+    TAXES("Taxes"),
+    FINES("Fines"),
+    CHARGES("Charges, Fees"),
     WAGE("Wage, invoices", income = true),
     INTERESTS("Interests, dividends", income = true),
     REFUNDS("Refunds (tax, purchase)", income = true),
@@ -98,6 +108,10 @@ object MerchantList {
     internal val keywordCount: Int get() = entries.size
     internal val brandCount: Int get() = entries.count { it.tier == Tier.BRAND }
     internal val hintCount: Int get() = entries.count { it.tier == Tier.HINT }
+
+    /** Keywords listed under two categories for the same direction, for tests: only one of them could ever win. */
+    internal val conflicts: List<String>
+        get() = entries.groupBy { Triple(it.tokens, it.income, it.tier) }.filter { it.value.size > 1 }.map { it.key.first.joinToString(" ") }
 
     private fun tokens(s: String): List<String> =
         s.lowercase().replace("'", "").replace("’", "")
@@ -212,6 +226,83 @@ object MerchantList {
 
         brand(StdCategory.WELLNESS_BEAUTY, "sephora", "the body shop", "bodyshop")
 
+        // ---- Brands: more of each, and brands for the smaller categories ----
+        brand(StdCategory.GROCERIES,
+            "everrise", "ta kiong", "unaco", "servay", "farley", "emart", "nsk grocer", "hero market", "qra", "bataras",
+            "lulu hypermarket", "tesco", "circle k", "bilabila", "st rosyam mart", "segi fresh")
+        brand(StdCategory.RESTAURANT,
+            "sugarbun", "4fingers", "kyochon", "chicken rice shop", "ayamas", "papparich", "pappa rich", "genki sushi",
+            "marugame", "pepper lunch", "boat noodle", "seoul garden", "nene chicken", "popeyes", "taco bell")
+        brand(StdCategory.BAR_CAFE,
+            "richiamo", "krispy kreme", "dunkin", "big apple donuts", "auntie annes", "llaollao", "inside scoop",
+            "baskin robbins", "haagen dazs", "mixue", "kopi kenangan", "kenangan coffee", "luckin", "daboba",
+            "tiger sugar", "coolblog", "bask bear", "gigi coffee", "boost juice")
+        brand(StdCategory.FUEL,
+            "gentari", "chargev", "jomcharge")
+        brand(StdCategory.TAXI,
+            "airasia ride")
+        brand(StdCategory.PUBLIC_TRANSPORT,
+            "rapid penang", "rapid bus", "rapidbus")
+        brand(StdCategory.LONG_DISTANCE,
+            "maswings", "airborneo", "scoot", "cathay pacific", "emirates", "transnasional", "aeroline")
+        brand(StdCategory.VEHICLE_MAINTENANCE,
+            "puspakom", "perodua", "proton", "michelin", "goodyear", "bridgestone", "yokohama")
+        brand(StdCategory.RENTALS,
+            "gocar", "socar", "trevo")
+        brand(StdCategory.PHONE,
+            "redone", "yes 4g", "tonewow")
+        brand(StdCategory.INTERNET,
+            "maxis fibre", "celcom fibre", "starlink")
+        brand(StdCategory.ENERGY_UTILITIES,
+            "sarawak energy", "sesco", "sabah electricity", "kuching water board", "sibu water board", "laku management",
+            "ranhill saj", "syarikat air")
+        brand(StdCategory.DRUG_STORE,
+            "alpro", "health lane", "healthlane", "multicare", "am pm pharmacy", "vitacare")
+        brand(StdCategory.HEALTH_CARE,
+            "focus point", "owndays", "better vision", "bp healthcare", "mediviron", "qualitas", "prince court",
+            "borneo medical", "timberland medical", "normah medical")
+        brand(StdCategory.ELECTRONICS,
+            "directd", "all it hypermarket", "apple store")
+        brand(StdCategory.HOME_GARDEN,
+            "kaison", "nitori", "eco shop", "ecoshop", "ninso", "jysk")
+        brand(StdCategory.STREAMING,
+            "crunchyroll", "unifi tv")
+        brand(StdCategory.SOFTWARE,
+            "github", "dropbox", "anthropic", "claude ai", "notion labs", "riot games", "garena", "mobile legends",
+            "razer gold", "roblox", "epic games", "nordvpn", "expressvpn", "godaddy", "namecheap", "grammarly")
+        brand(StdCategory.CLOTHES,
+            "brands outlet", "skechers", "levis", "puma", "new balance", "crocs", "shein", "jakel")
+        brand(StdCategory.BOOKS,
+            "bookxcess", "book xcess", "audible", "kindle")
+        brand(StdCategory.STATIONERY,
+            "smiggle")
+        brand(StdCategory.JEWELS,
+            "poh kong", "wah chan", "tomei", "pandora", "swarovski")
+        brand(StdCategory.KIDS,
+            "toys r us", "toysrus", "mothercare", "anakku", "lego")
+        brand(StdCategory.POSTAL,
+            "gdex", "city link express", "skynet", "lalamove", "abx express", "easyparcel", "aramex")
+        brand(StdCategory.INSURANCES,
+            "tune protect", "msig", "generali", "sun life", "takaful ikhlas", "amgeneral", "chubb", "berjaya sompo",
+            "lonpac", "aig")
+        brand(StdCategory.HOLIDAY,
+            "marriott", "sheraton", "hyatt", "shangri la", "shangrila", "reddoorz", "genting highlands", "resorts world",
+            "trivago")
+        brand(StdCategory.ACTIVE_SPORT,
+            "decathlon", "al ikhsan", "sports direct")
+        brand(StdCategory.CULTURE_EVENTS,
+            "legoland", "sunway lagoon", "golden screen cinemas", "kidzania", "timezone", "zoo negara")
+        brand(StdCategory.EDUCATION,
+            "kumon", "duolingo", "mathnasium", "british council", "smart reader", "skillshare")
+        brand(StdCategory.WELLNESS_BEAUTY,
+            "loccitane", "innisfree", "yves rocher", "qb house")
+        brand(StdCategory.LOTTERY,
+            "magnum 4d", "sports toto", "da ma cai", "damacai", "cash sweep", "cashsweep")
+        brand(StdCategory.CHARITY,
+            "lembaga zakat", "unicef", "mercy malaysia", "red crescent")
+        brand(StdCategory.TAXES,
+            "lhdn", "lembaga hasil", "hasil dalam negeri", "jpj")
+
         // ---- Hints: food and drink ----
         hint(StdCategory.GROCERIES,
             "grocer", "grocery", "mini market", "minimart",
@@ -291,7 +382,111 @@ object MerchantList {
             "salon", "saloon", "barber", "barbershop", "hair salon", "hair", "spa", "nail", "nails", "massage", "urut",
             "reflexology", "beauty", "facial", "aesthetic", "aesthetics", "cosmetics", "makeup", "skincare")
 
+        // ---- Hints: more of each. Names that are also people or places (masjid, saman, diamond) stay out. ----
+        hint(StdCategory.GROCERIES,
+            "frozen food", "fruit", "fruits", "vegetable", "vegetables", "ikan", "beras", "butchery", "poultry",
+            "serbaneka", "convenience store", "supermart", "freshmart", "fresh mart", "fresh market")
+        hint(StdCategory.RESTAURANT,
+            "makan", "makanan", "medan selera", "selera", "warong", "gerai", "kitchen", "dining", "diner", "eatery",
+            "cafeteria", "grill", "steak", "steakhouse", "izakaya", "udon", "bento", "banana leaf", "tandoori", "briyani",
+            "biryani", "penyet", "pasta", "pizzeria", "ristorante", "chicken rice", "fried chicken", "ikan bakar",
+            "kolo mee", "kolok mee", "mee kolok", "yong tau foo", "yong tau fu", "lok lok", "porridge", "bubur", "soto")
+        hint(StdCategory.BAR_CAFE,
+            "espresso", "patisserie", "pastry", "confectionery", "donut", "donuts", "doughnut", "waffle", "waffles",
+            "crepe", "yogurt", "milk tea", "tea house", "teahouse", "coffee house", "kedai kopi", "kek lapis")
+        hint(StdCategory.FUEL,
+            "petrol station", "filling station", "gas station", "ev charging")
+        hint(StdCategory.PUBLIC_TRANSPORT,
+            "komuter", "bus")
+        hint(StdCategory.LONG_DISTANCE,
+            "ferry", "feri", "airline", "airlines", "airways", "express bus", "bus express", "bas ekspres", "ekspres bas")
+        hint(StdCategory.RENTALS,
+            "car rental", "kereta sewa", "sewa kereta")
+        hint(StdCategory.VEHICLE_MAINTENANCE,
+            "auto service", "auto care", "car service", "car spa", "car detailing", "bateri", "car battery",
+            "auto accessories", "car accessories", "motor service", "spare parts", "alat ganti", "cuci kereta")
+        hint(StdCategory.PHONE,
+            "prepaid", "postpaid")
+        hint(StdCategory.INTERNET,
+            "wifi", "fibre broadband")
+        hint(StdCategory.ENERGY_UTILITIES,
+            "electricity", "water board", "bekalan air", "sewerage", "utilities")
+        hint(StdCategory.SOFTWARE,
+            "software", "web hosting", "video games")
+        hint(StdCategory.DRUG_STORE,
+            "drugstore", "medicine", "medicines", "chinese medicine", "medical hall", "ubatan", "herbal", "supplements",
+            "vitamins", "dispensary")
+        hint(StdCategory.HEALTH_CARE,
+            "doctor", "doktor", "surgery", "specialist hospital", "specialist centre", "pakar perubatan", "dialysis",
+            "diagnostic", "diagnostics", "maternity", "bersalin", "paediatric", "pediatric", "acupuncture", "tcm",
+            "eye care", "eyewear", "spectacles", "cermin mata", "pergigian", "health screening")
+        hint(StdCategory.PETS,
+            "pet", "pets", "vet", "animal", "haiwan", "kucing", "pet food", "pet grooming", "cattery", "kennel")
+        hint(StdCategory.ELECTRONICS,
+            "electronics", "electronic", "elektronik", "electrical", "elektrikal", "appliances", "computer", "computers",
+            "komputer", "laptop", "gadget", "gadgets", "handphone", "smartphone", "camera", "kamera")
+        hint(StdCategory.HOME_GARDEN,
+            "garden", "landscape", "landscaping", "lighting", "lightings", "lampu", "kitchenware", "kitchen cabinet",
+            "home deco", "homeware", "household", "tiles", "jubin", "paint", "paints", "bedding", "sofa", "blinds",
+            "dry clean", "dry cleaning")
+        hint(StdCategory.HOME_REPAIRS,
+            "renovation", "renovations", "aircond", "air cond", "air conditioning", "plumber", "plumbing", "electrician",
+            "pest control", "locksmith", "tukang kunci", "handyman", "tukang paip")
+        hint(StdCategory.RENT,
+            "rent", "tenancy", "house rental", "room rental", "sewa rumah", "sewa bilik")
+        hint(StdCategory.STATIONERY,
+            "alat tulis", "office supplies", "art supplies")
+        hint(StdCategory.BOOKS,
+            "books", "buku", "newspaper", "magazine")
+        hint(StdCategory.CLOTHES,
+            "shoe", "sneaker", "sneakers", "garment", "garments", "textile", "textiles", "tekstil", "kain", "uniform",
+            "uniforms", "lingerie", "sportswear", "fesyen", "pakaian", "hijab", "songket", "batik")
+        hint(StdCategory.JEWELS,
+            "watch", "watches", "jam tangan", "handbag", "handbags")
+        hint(StdCategory.KIDS,
+            "babies", "childcare", "child care", "daycare", "day care", "taska", "playground", "playland")
+        hint(StdCategory.GIFTS_JOY,
+            "bouquet", "hamper", "hampers", "balloon", "balloons", "party supplies")
+        hint(StdCategory.POSTAL,
+            "courier", "kurier", "post office", "pejabat pos", "parcel")
+        hint(StdCategory.HOLIDAY,
+            "lodge", "backpackers", "camping", "campsite", "glamping", "tourism", "pelancongan", "rumah tumpangan",
+            "rumah rehat")
+        hint(StdCategory.ACTIVE_SPORT,
+            "sport", "sports", "sukan", "bowling", "archery", "climbing", "bouldering", "martial arts", "muay thai",
+            "silat", "snooker", "billiard", "bicycle", "basikal", "cycling", "tennis", "football", "swim", "dance studio",
+            "marathon")
+        hint(StdCategory.CULTURE_EVENTS,
+            "museum", "muzium", "theatre", "theater", "theme park", "water park", "waterpark", "zoo", "aquarium",
+            "karaoke", "escape room", "stadium")
+        hint(StdCategory.EDUCATION,
+            "montessori", "preschool", "enrichment", "learning centre", "driving school", "institut memandu",
+            "politeknik", "polytechnic", "maktab", "peperiksaan", "tabika")
+        hint(StdCategory.WELLNESS_BEAUTY,
+            "barbers", "hairdressing", "hairstylist", "kedai gunting", "lash", "eyelash", "brow", "manicure", "pedicure",
+            "waxing", "slimming", "sauna", "perfume", "minyak wangi")
+        hint(StdCategory.HOBBIES,
+            "hobby", "hobbies", "craft", "crafts", "fishing", "pancing", "memancing", "sewing", "guitar")
+        hint(StdCategory.ALCOHOL_TOBACCO,
+            "liquor", "wine", "wines", "beer", "brewery", "vape", "tobacco", "cigar")
+        hint(StdCategory.CHARITY,
+            "charity", "donation", "donations", "derma", "sumbangan", "sedekah", "zakat", "wakaf", "infaq", "surau",
+            "church", "gereja", "kuil", "tokong", "orphanage", "anak yatim")
+        hint(StdCategory.LOTTERY,
+            "lottery")
+        hint(StdCategory.TAXES,
+            "income tax", "cukai", "cukai pintu", "cukai tanah", "assessment tax", "quit rent", "road tax", "roadtax",
+            "stamp duty")
+        hint(StdCategory.FINES,
+            "kompaun", "summons", "saman trafik", "saman polis", "traffic fine")
+        hint(StdCategory.CHARGES,
+            "bank charges", "service charge", "annual fee", "late charge")
+
         // ---- Hints: money coming in ----
+        hint(StdCategory.WAGE,
+            "allowance", "elaun", "commission", "komisen", "pension", "pencen")
+        hint(StdCategory.REFUNDS,
+            "rebate", "reimbursement", "lhdn", "lembaga hasil")
         hint(StdCategory.WAGE, "salary", "gaji", "payroll", "wages")
         hint(StdCategory.INTERESTS, "interest", "dividend", "dividen", "hibah")
         hint(StdCategory.REFUNDS, "refund", "refunded", "tax refund")

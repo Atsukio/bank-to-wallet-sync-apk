@@ -24,6 +24,10 @@ Fixed in `46b678e`: a refused guess label only rescued the first record of a bat
 
 Sonnet split `MerchantList` into brands and hint words (Malay and English words for a kind of business, some as stems; a brand always wins) and added five standard categories. Main session: `UploadOutcome` (pure, tested upload decisions), Wallet's label errors shown in Settings, a one-time Home card offering a label, "(guessed)" in the sheet, a guessed demo record and `7-guessed.png`. Hint words most likely to misfire: workshop, hair, ayam, emas, baby. Dobi/laundry and furniture go to Home, garden (Wallet has no laundry category).
 
+## Wider list (2026-12-31, main session, no agents)
+
+A pharmacy stayed Unknown although "pharmacy" was listed, probably because its one Wallet category was hidden or named differently (not confirmed). Added `CategoryGuess.resolve` (telling words, then a related category), ten more standard categories (alcohol, charity, hobbies, lottery, rent, repairs, rentals, taxes, fines, charges; names from memory too) and several hundred words and brands. Left out because people or places share them: masjid, saman, diamond, normah, zara, bare "rental" and "specialist". The public spec (re-read) still lists no category names; hidden ones come back with `enabled: false`.
+
 ## Open
 
 - `StdCategory` names are Wallet's default English names from memory; none confirmed against the app. A Haiku search (same day) found no public list: the help-centre article on categories answers 403 to fetches, and API projects use placeholder ids. `standard` therefore also accepts a unique system category with the same first word. Read the real names from Wallet's Settings › Categories. A wrong name only means that guess finds no category (it also tries the end of `systemId`). Check against Settings › Categories in Wallet.

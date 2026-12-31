@@ -207,9 +207,42 @@ class MerchantListTest {
 
     @Test
     fun listIsSizedAndNamesAreUnique() {
-        assertTrue(MerchantList.brandCount in 150..400)
-        assertTrue(MerchantList.hintCount in 200..600)
+        assertTrue(MerchantList.brandCount in 150..500)
+        assertTrue(MerchantList.hintCount in 200..800)
         assertEquals(MerchantList.keywordCount, MerchantList.brandCount + MerchantList.hintCount)
         assertEquals(StdCategory.entries.size, StdCategory.entries.map { it.walletName }.toSet().size)
+    }
+
+    @Test
+    fun noKeywordIsListedTwice() = assertEquals(emptyList<String>(), MerchantList.conflicts)
+
+    @Test
+    fun otherKindsOfSpendingAreGuessed() {
+        mapOf(
+            "SAMPLE KITCHEN" to StdCategory.RESTAURANT, "SAMPLE KITCHEN CABINET" to StdCategory.HOME_GARDEN,
+            "SAMPLE PATISSERIE" to StdCategory.BAR_CAFE, "SAMPLE FRESH MART" to StdCategory.GROCERIES,
+            "SAMPLE CAR SPA" to StdCategory.VEHICLE_MAINTENANCE, "SAMPLE CAR RENTAL" to StdCategory.RENTALS,
+            "SAMPLE AIRWAYS" to StdCategory.LONG_DISTANCE, "SAMPLE WATER BOARD" to StdCategory.ENERGY_UTILITIES,
+            "SAMPLE COMPUTER" to StdCategory.ELECTRONICS, "SAMPLE AIRCOND" to StdCategory.HOME_REPAIRS,
+            "SAMPLE MEDICAL HALL" to StdCategory.DRUG_STORE, "SAMPLE EYEWEAR" to StdCategory.HEALTH_CARE,
+            "SAMPLE PET GROOMING" to StdCategory.PETS, "SAMPLE BOOKS" to StdCategory.BOOKS,
+            "SAMPLE TEXTILE" to StdCategory.CLOTHES, "SAMPLE WATCHES" to StdCategory.JEWELS,
+            "TASKA SAMPLE" to StdCategory.KIDS, "SAMPLE COURIER" to StdCategory.POSTAL,
+            "SAMPLE KARAOKE" to StdCategory.CULTURE_EVENTS, "SAMPLE BOWLING" to StdCategory.ACTIVE_SPORT,
+            "SAMPLE MONTESSORI" to StdCategory.EDUCATION, "SAMPLE MANICURE" to StdCategory.WELLNESS_BEAUTY,
+            "SAMPLE FISHING" to StdCategory.HOBBIES, "SAMPLE LIQUOR" to StdCategory.ALCOHOL_TOBACCO,
+            "ZAKAT SAMPLE" to StdCategory.CHARITY, "SEWA RUMAH SAMPLE" to StdCategory.RENT,
+            "QUIT RENT SAMPLE" to StdCategory.TAXES, "KOMPAUN SAMPLE" to StdCategory.FINES,
+            "SAMPLE ANNUAL FEE" to StdCategory.CHARGES, "SAMPLE LOTTERY" to StdCategory.LOTTERY,
+        ).forEach { (payee, want) -> assertEquals(payee, want, out(payee)) }
+        assertEquals(StdCategory.REFUNDS, inc("LEMBAGA HASIL SAMPLE"))
+        assertEquals(StdCategory.WAGE, inc("KOMISEN SAMPLE"))
+    }
+
+    @Test
+    fun placesAndPeopleThatLookLikeATypeGiveNull() {
+        for (s in listOf("SAMPLE MASJID TANAH", "SAMAN BIN SAMPLE", "NORMAH BINTI SAMPLE", "DIAMOND SAMPLE", "SAMPLE KUCHING")) {
+            assertNull(s, out(s))
+        }
     }
 }
