@@ -13,6 +13,16 @@ class Release(val code: Int, val name: String, val date: String, val changes: Li
 object Changelog {
     val releases = listOf(
         Release(
+            20, "1.9.2", "31 Dec 2026",
+            listOf(
+                "Guessed categories know many more shops and words, in English and Malay, and new kinds of spending: rent, home repairs, taxes, fines, bank charges, car rental, charity, hobbies, lottery, and alcohol and tobacco.",
+                "When your Wallet doesn't have the exact category for a shop, the guess now uses a closely related one, such as health care for a pharmacy, instead of leaving it Unknown.",
+                "⋮ › Test the parser now says why no category was guessed.",
+                "ShopeePay payments to a linked merchant now show the shop's name.",
+                "Shopee alerts about money swept to Money+ are ignored, since nothing was spent.",
+            )
+        ),
+        Release(
             19, "1.9.1", "22 Dec 2026",
             listOf(
                 "Money you received can now be set as a transfer too. When you review a waiting record, pick \"Transfer from\" and the account it came from, and Wallet files it as a transfer instead of income.",

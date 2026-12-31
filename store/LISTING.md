@@ -110,7 +110,17 @@ To retake them, run `.\tools\screenshots.ps1` from the repo root (about a minute
 ## Release
 1. Build the bundle: `.\gradlew.bat bundleRelease` (with `keystore.properties` in place), output `app/build/outputs/bundle/release/app-release.aab`.
 2. First upload: **Test and release › Testing › Closed testing**, create a track, add testers, upload the `.aab`, add release notes (the latest `Changelog` entry), roll out.
-3. Release notes for 1.9.1 (Play's limit is 500 characters):
+3. Release notes for 1.9.2 (Play's limit is 500 characters):
+
+```
+• Guessed categories know many more shops and words, plus new kinds of spending such as rent, repairs, taxes, bank charges and charity
+• If your Wallet lacks the exact category, a closely related one is guessed instead of leaving it Unknown
+• Test the parser says why no category was guessed
+• ShopeePay payments to a linked merchant show the shop's name
+• Shopee alerts about money swept to Money+ are ignored
+```
+
+Release notes for 1.9.1:
 
 ```
 • Money you received can now be set as a transfer too: when reviewing a waiting record, pick "Transfer from" and the account it came from
