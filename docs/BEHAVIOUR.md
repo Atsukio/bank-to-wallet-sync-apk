@@ -8,7 +8,7 @@ Linked app only → ignore words → `Parser.isNotice` (no amount, or ad/offer/r
 
 - **Set as transfer by hand:** the review dialog ("Review and change", "Change account…") offers any unpaired waiting record, money out ("Transfer to") or in ("Transfer from"), as a transfer with another Wallet account (`transferTo`, sent as `pairingMode: new`). Money in is unverified against Wallet.
 - **Touch 'n Go Cash in** skips parsing: ignored if `cashInIgnored`, a transfer to the linked GO+ account, or held asking to ignore them.
-- **ShopeePay top-ups** ("Top-up Completed", Shopee apps only, `MoneyPlus.isTopUp`) are ignored before anything else: the bank's own alert already recorded the payment out, and the alert has no direction word.
+- **ShopeePay top-ups** ("Top-up Completed", Shopee apps only, `MoneyPlus.isTopUp`) are ignored before anything else: the bank's own alert already recorded the payment out, and the alert has no direction word. **Sweeps to Money+** ("swept to Money+", `MoneyPlus.isSweep`) are ignored there too: the user's own balance moved.
 - **SPayLater** (Shopee or ShopeePay alerts only; a bank naming it is an ordinary alert) goes only to the SPayLater rule, read by `Parser.spayLater` (no currency sign). None linked → UNPARSED with "Ignore SPayLater payments?" (`spayLaterIgnored`, set there or in Shopee's ⋮ menu under Settings › Bank apps). Shopee "Payment" activity repeating one (same amount, within an hour) is dropped, or discarded if it came first and is unsent. A bill, offer or refund naming SPayLater is held, never sent to ShopeePay.
 
 ## Categories

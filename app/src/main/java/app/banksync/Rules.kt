@@ -167,6 +167,14 @@ object MoneyPlus {
      * already records. It has no direction word, so it can't be read as a payment either. Always ignored.
      */
     fun isTopUp(text: String): Boolean = topUp.containsMatchIn(text)
+
+    private val sweep = Regex("""\bswept (?:in)?to (?:your )?money\s?\+""", RegexOption.IGNORE_CASE)
+
+    /**
+     * "RM10.00 has been successfully swept to Money+": the user's own balance moved into the savings
+     * pocket, so nothing was spent or received. Always ignored.
+     */
+    fun isSweep(text: String): Boolean = sweep.containsMatchIn(text)
 }
 
 object CatchUp {
