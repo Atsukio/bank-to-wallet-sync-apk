@@ -128,4 +128,42 @@ class CategoryGuessTest {
         val g = Categorizer.Guessing(categories, "")
         assertNull(Categorizer.pick("x", "SHELL NEW STATION", -5.0, "a-1", emptyMap(), emptyList(), emptyList(), emptyList(), setOf("c-fuel"), g))
     }
+
+    private val health = WalletApi.Category("c-health", "Health care, doctor", "Health care, doctor", "life__health_care_doctor")
+    private val drugs = WalletApi.Category("c-drug", "Drug-store, chemist", "Drug-store, chemist", "shopping__drug_store_chemist")
+
+    private fun guess(payee: String, vararg have: WalletApi.Category) = CategoryGuess.pick(payee, false, emptyList(), have.toList())?.id
+
+    @Test
+    fun aPharmacyWithABranchCodeIsGuessed() {
+        assertEquals("c-drug", guess("SAMPLE PHARMACY-ABCD KUCHING", drugs, health))
+        assertEquals("c-drug", guess("SAMPLEPHARMACY ABCD", drugs, health))
+        assertEquals("c-drug", guess("SAMPLE CARE PHARMAC", drugs, health))
+    }
+
+    @Test
+    fun aHiddenCategoryFallsBackToARelatedOne() {
+        assertEquals("c-health", guess("SAMPLE PHARMACY-ABCD KUCHING", health, groceries))
+        assertEquals("c-cafe", guess("RESTORAN SAMPLE", cafe, groceries))
+        assertNull(guess("SAMPLE PHARMACY", WalletApi.Category("c-mine", "Pharmacy", "Pharmacy", ""), groceries))
+    }
+
+    @Test
+    fun anotherSpellingIsFoundByATellingWordWhenOnlyOneFits() {
+        val pharmacy = WalletApi.Category("c-ph", "Medicine & pharmacy", "Medicine & pharmacy", "shopping__x")
+        assertEquals("c-ph", guess("SAMPLE PHARMACY", pharmacy, health))
+        // "Health" fits both, "doctor" only one.
+        val beauty = WalletApi.Category("c-hb", "Health and beauty", "Health and beauty", "shopping__health_and_beauty")
+        val doctor = WalletApi.Category("c-doc", "Doctor, health", "Doctor, health", "life__doctor")
+        assertEquals("c-doc", guess("KLINIK SAMPLE", beauty, doctor))
+    }
+
+    @Test
+    fun theReasonForNoGuessIsExplained() {
+        fun why(payee: String?, vararg have: WalletApi.Category) = CategoryGuess.whyNot(payee, false, have.toList())
+        assertEquals(true, "no merchant name" in why(null, groceries))
+        assertEquals(true, "nothing in the name" in why("SAMPLE PERSON NAME", groceries))
+        assertEquals(true, "aren't loaded" in why("SAMPLE PHARMACY"))
+        assertEquals(true, "Drug-store, chemist" in why("SAMPLE PHARMACY", groceries))
+    }
 }

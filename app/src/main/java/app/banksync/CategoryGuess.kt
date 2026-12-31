@@ -14,7 +14,34 @@ object CategoryGuess {
         fromWords(payee, income, history)?.let { (id, name) ->
             return categories.firstOrNull { it.id == id } ?: WalletApi.Category(id, name)
         }
-        return MerchantList.match(payee, income)?.let { standard(it.walletName, categories) }
+        return MerchantList.match(payee, income)?.let { resolve(it, categories) }
+    }
+
+    /**
+     * The user's category for [kind]: its own, else the closest related one, so a pharmacy still lands under
+     * health care when the drug-store category is hidden in Wallet. Null when none of them is there.
+     */
+    fun resolve(kind: StdCategory, categories: List<WalletApi.Category>): WalletApi.Category? =
+        own(kind, categories) ?: NEAR[kind].orEmpty().firstNotNullOfOrNull { own(it, categories) }
+
+    /**
+     * The category for [kind] by exact name, else the one system category with a telling word of it anywhere in its
+     * name or system id, else by first word (last, as "Health and beauty" starts like "Health care, doctor").
+     */
+    private fun own(kind: StdCategory, categories: List<WalletApi.Category>): WalletApi.Category? {
+        exact(kind.walletName, categories)?.let { return it }
+        val system = categories.filter { it.systemId.isNotEmpty() }
+        return TELLING[kind].orEmpty().firstNotNullOfOrNull { stem ->
+            system.filter { c -> words(c.name + " " + c.systemId.substringAfterLast("__")).any { it.startsWith(stem) } }.singleOrNull()
+        } ?: byFirstWord(kind.walletName, system)
+    }
+
+    /** Why [pick] has no guess for [payee], in plain English for the parser test screen. */
+    fun whyNot(payee: String?, income: Boolean, categories: List<WalletApi.Category>): String {
+        if (payee.isNullOrBlank()) return "no merchant name was read, so there was nothing to guess from"
+        val kind = MerchantList.match(payee, income) ?: return "nothing in the name says what kind of shop it is"
+        if (categories.isEmpty()) return "looks like \"${kind.walletName}\", but your Wallet categories aren't loaded yet"
+        return "looks like \"${kind.walletName}\", but no such category was found in your Wallet"
     }
 
     /**
@@ -22,12 +49,14 @@ object CategoryGuess {
      * the end of its system id ("food_and_drinks__groceries"), ignoring case and punctuation. Custom
      * categories (no system id) are never picked, as in Wallet.
      */
-    fun standard(walletName: String, categories: List<WalletApi.Category>): WalletApi.Category? {
+    fun standard(walletName: String, categories: List<WalletApi.Category>): WalletApi.Category? =
+        exact(walletName, categories) ?: byFirstWord(walletName, categories.filter { it.systemId.isNotEmpty() })
+
+    private fun exact(walletName: String, categories: List<WalletApi.Category>): WalletApi.Category? {
         val want = norm(walletName)
         val system = categories.filter { it.systemId.isNotEmpty() }
         return system.firstOrNull { norm(it.name) == want }
             ?: system.firstOrNull { norm(it.systemId.substringAfterLast("__")) == want }
-            ?: byFirstWord(walletName, system)
     }
 
     /**
@@ -63,7 +92,7 @@ object CategoryGuess {
 
     /** The [StdCategory] names the built-in list can't find among [categories]; empty when all are there. */
     fun missing(categories: List<WalletApi.Category>): List<String> =
-        StdCategory.entries.map { it.walletName }.filter { standard(it, categories) == null }
+        StdCategory.entries.filter { own(it, categories) == null }.map { it.walletName }
 
     /**
      * Whether a Wallet error for one record says a label isn't there any more (deleted or archived since it
@@ -73,6 +102,52 @@ object CategoryGuess {
 
     private const val GONE = "not found|no longer|archived|deleted|does ?n[o']?t exist|unknown|no such"
     private val LABEL_GONE = Regex("label.{0,60}?($GONE)|($GONE).{0,40}?label", RegexOption.IGNORE_CASE)
+
+    /** Word starts that point to a category under another spelling, most telling first; each must fit one category only. */
+    private val TELLING = mapOf(
+        StdCategory.GROCERIES to listOf("grocer", "supermarket"),
+        StdCategory.RESTAURANT to listOf("restaurant", "dining"),
+        StdCategory.BAR_CAFE to listOf("cafe", "coffee"),
+        StdCategory.TAXI to listOf("taxi"),
+        StdCategory.DRUG_STORE to listOf("drug", "pharmac", "chemist"),
+        StdCategory.HEALTH_CARE to listOf("doctor", "healthcare", "medic", "health"),
+        StdCategory.VEHICLE_MAINTENANCE to listOf("maintenance"),
+        StdCategory.STATIONERY to listOf("stationer"),
+        StdCategory.JEWELS to listOf("jewel"),
+        StdCategory.KIDS to listOf("kids", "children"),
+        StdCategory.GIFTS_JOY to listOf("joy"),
+        StdCategory.PHONE to listOf("phone", "mobile"),
+        StdCategory.STREAMING to listOf("streaming"),
+        StdCategory.SOFTWARE to listOf("software", "apps"),
+        StdCategory.ENERGY_UTILITIES to listOf("utilit", "energy"),
+        StdCategory.CLOTHES to listOf("cloth", "shoes"),
+        StdCategory.ELECTRONICS to listOf("electronic"),
+        StdCategory.HOME_GARDEN to listOf("garden"),
+        StdCategory.HOLIDAY to listOf("holiday", "hotel", "trips"),
+        StdCategory.ACTIVE_SPORT to listOf("fitness"),
+        StdCategory.BOOKS to listOf("books"),
+        StdCategory.EDUCATION to listOf("education"),
+        StdCategory.PETS to listOf("pets", "animals"),
+        StdCategory.POSTAL to listOf("postal"),
+        StdCategory.CULTURE_EVENTS to listOf("culture"),
+        StdCategory.WELLNESS_BEAUTY to listOf("wellness", "beauty"),
+        StdCategory.WAGE to listOf("wage", "salary"),
+        StdCategory.INTERESTS to listOf("dividend"),
+        StdCategory.REFUNDS to listOf("refund"),
+    )
+
+    /** Related categories to use when a kind's own isn't in the user's Wallet, closest first. Only pairs that read as right. */
+    private val NEAR = mapOf(
+        StdCategory.RESTAURANT to listOf(StdCategory.BAR_CAFE),
+        StdCategory.BAR_CAFE to listOf(StdCategory.RESTAURANT),
+        StdCategory.TAXI to listOf(StdCategory.PUBLIC_TRANSPORT),
+        StdCategory.LONG_DISTANCE to listOf(StdCategory.HOLIDAY, StdCategory.PUBLIC_TRANSPORT),
+        StdCategory.HOLIDAY to listOf(StdCategory.LONG_DISTANCE),
+        StdCategory.DRUG_STORE to listOf(StdCategory.HEALTH_CARE),
+        StdCategory.HEALTH_CARE to listOf(StdCategory.DRUG_STORE),
+        StdCategory.PHONE to listOf(StdCategory.INTERNET),
+        StdCategory.INTERNET to listOf(StdCategory.PHONE),
+    )
 
     private fun words(s: String) = s.lowercase().split(Regex("[^a-z]+")).filter { it.isNotEmpty() }
 

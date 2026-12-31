@@ -64,7 +64,7 @@ enum class StdCategory(val walletName: String, val income: Boolean = false) {
  *   "7eleven". The limit is 6, not 5, so five-letter words such as "shell" stay whole-token only.
  * - Hints are whole tokens only, with two explicit exceptions per entry: a stem (5+ letters, one word)
  *   also matches as the start of a token ("veterinar" matches "veterinary", "jewel" matches
- *   "jewellers"; never in the middle or end of a word), and a few joinable hints ("parking") get the
+ *   "jewellers"; never in the middle or end of a word), and some joinable hints ("parking", "pharmacy") get the
  *   brand-style separator-free match. Words that are common in personal names ("mee", "bunga") are only
  *   listed inside phrases ("pan mee", "kedai bunga").
  * - Entries carry their direction: expense entries only match when money goes out, income entries
@@ -214,12 +214,15 @@ object MerchantList {
 
         // ---- Hints: food and drink ----
         hint(StdCategory.GROCERIES,
-            "grocer", "grocery", "supermarket", "hypermarket", "minimarket", "mini market", "pasaraya", "minimart",
+            "grocer", "grocery", "mini market", "minimart",
             "kedai runcit", "runcit", "borong", "sayur", "buah", "butcher", "daging", "provision", "provisions", "sundry",
             "wet market")
 
+        hintJoined(StdCategory.GROCERIES, "supermarket", "hypermarket", "minimarket", "pasaraya")
+
+        hintJoined(StdCategory.RESTAURANT, "restoran", "restaurant", "kopitiam")
         hint(StdCategory.RESTAURANT,
-            "restoran", "restaurant", "restaurants", "warung", "bistro", "food court", "kopitiam", "mamak", "nasi kandar",
+            "restaurants", "warung", "bistro", "food court", "mamak", "nasi kandar",
             "sushi", "pizza", "burger", "nasi", "kedai makan", "gerai makan", "canteen", "kantin", "buffet", "bufet",
             "catering", "katering", "seafood", "steamboat", "hotpot", "hot pot", "mookata", "shabu", "ramen", "noodle",
             "noodles", "laksa", "satay", "sate", "kebab", "bbq", "dim sum", "tomyam", "tom yam", "claypot", "clay pot",
@@ -235,16 +238,21 @@ object MerchantList {
         hintJoined(StdCategory.PARKING, "parking", "carpark")
         hint(StdCategory.PARKING, "parkir", "car park")
         hint(StdCategory.TAXI, "taxi", "teksi")
+        hintJoined(StdCategory.VEHICLE_MAINTENANCE, "bengkel")
         hint(StdCategory.VEHICLE_MAINTENANCE,
-            "bengkel", "tyre", "tyres", "tire", "tires", "tayar", "auto workshop", "car workshop", "car wash", "carwash", "auto parts",
+            "tyre", "tyres", "tire", "tires", "tayar", "auto workshop", "car workshop", "car wash", "carwash", "auto parts",
             "autoparts", "car care")
         hint(StdCategory.INTERNET, "broadband")
 
         // ---- Hints: health ----
-        hint(StdCategory.DRUG_STORE, "farmasi", "pharmacy", "pharmacies", "kedai ubat")
+        // Often glued to the branch or cut short in card alerts ("SAMPLEPHARMACY", "SAMPLE PHARMAC").
+        hintJoined(StdCategory.DRUG_STORE, "farmasi", "pharmacy")
+        hintStem(StdCategory.DRUG_STORE, "pharmac")
+        hint(StdCategory.DRUG_STORE, "kedai ubat")
         hint(StdCategory.HEALTH_CARE,
-            "klinik", "clinic", "clinics", "hospital", "poliklinik", "medical centre", "medical", "dental", "dentist",
+            "clinics", "hospital", "poliklinik", "medical centre", "medical", "dental", "dentist",
             "optical", "sinseh")
+        hintJoined(StdCategory.HEALTH_CARE, "klinik", "clinic")
         hintStem(StdCategory.HEALTH_CARE, "optic", "optomet", "physio", "chiropract")
         hint(StdCategory.PETS, "pet shop", "petshop")
         hintStem(StdCategory.PETS, "veterinar")

@@ -640,13 +640,15 @@ object Dialogs {
                 val pick = WalletCache.pick(activity, text, p.payee, p.amount, "")
                 val category = pick?.let { "${it.name} (${CategoryChooser.describe(it)})" }
                 val settings = Settings(activity)
+                val why = if (pick != null || !settings.guessCategories) "" else
+                    "\nNo guess: " + CategoryGuess.whyNot(p.payee, p.amount > 0, WalletCache.get(activity).categories)
                 val currency = RuleMatcher.pick(settings.rules(), text)?.accountCurrency.orEmpty()
                 val w = Parser.walletText(text, p.payee, currency, settings.includeNote)
                 String.format(Locale.US, "Amount: %+.2f %s\n", p.amount, p.currency ?: "") +
                     (if (p.amount > 0) "Direction: income\n" else "Direction: expense\n") +
                     "Payee: ${w.payee ?: "none"}\n" +
                     "Note: ${w.note ?: "none (notes are off)"}\n" +
-                    "Category: ${category ?: "none found (Wallet would show Unknown)"}"
+                    "Category: ${category ?: ("none found (Wallet would show Unknown)" + why)}"
             }
         }
         input.addTextChangedListener(object : TextWatcher {
